@@ -1,0 +1,2360 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="dark light">
+<meta name="theme-color" content="#14140C">
+<title>eFootball Scoreboard Simulator v12 (Material 3)</title>
+<style>
+/* ===== Material 3: token warna (skema terang dan gelap) ===== */
+:root{
+  --font:Roboto,"Google Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  --r-sm:8px;--r-md:12px;--r-lg:16px;--r-xl:28px;
+  color-scheme:light;
+  --primary:#626200;--on-primary:#ffffff;--primary-container:#ECEB62;--on-primary-container:#1D1D00;
+  --secondary:#616043;--on-secondary:#ffffff;--secondary-container:#E7E5BF;--on-secondary-container:#1D1C05;
+  --tertiary:#3E6659;--on-tertiary:#ffffff;--tertiary-container:#C0ECDB;--on-tertiary-container:#002019;
+  --error:#BA1A1A;--on-error:#ffffff;--error-container:#FFDAD6;--on-error-container:#410002;
+  --surface:#FCFAE8;--on-surface:#1C1C13;--on-surface-variant:#49483A;
+  --panel:#F6F4E1;--card:#FFFFFF;--sc:#F0EEDB;--sc-high:#EAE8D5;--sc-highest:#E4E2CF;
+  --outline:#7A7968;--outline-variant:#CAC8B5;
+  --e1:0 1px 2px rgb(0 0 0/.3),0 1px 3px 1px rgb(0 0 0/.15);
+  --e3:0 1px 3px rgb(0 0 0/.3),0 4px 8px 3px rgb(0 0 0/.15);
+}
+:root[data-theme=dark]{
+  color-scheme:dark;
+  --primary:#D3D25C;--on-primary:#313100;--primary-container:#494900;--on-primary-container:#F0EF74;
+  --secondary:#CAC9A4;--on-secondary:#323218;--secondary-container:#49492D;--on-secondary-container:#E7E5BF;
+  --tertiary:#A5D0C0;--on-tertiary:#0B372D;--tertiary-container:#254E43;--on-tertiary-container:#C0ECDB;
+  --error:#FFB4AB;--on-error:#690005;--error-container:#93000A;--on-error-container:#FFDAD6;
+  --surface:#14140C;--on-surface:#E5E3D4;--on-surface-variant:#CAC8B5;
+  --panel:#1B1B12;--card:#25251B;--sc:#202017;--sc-high:#2B2A21;--sc-highest:#36352B;
+  --outline:#939181;--outline-variant:#49483A;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--surface);color:var(--on-surface);overflow:hidden;
+  font:400 14px/20px Roboto,"Google Sans","Segoe UI",system-ui,-apple-system,sans-serif;
+  -webkit-tap-highlight-color:transparent;letter-spacing:.1px}
+button,input,select{font-family:inherit}
+svg.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.ic.fill{fill:currentColor;stroke:none}
+:focus-visible{outline:3px solid var(--primary);outline-offset:2px}
+
+/* ===== Kerangka: desktop dulu (rail + side sheet + panggung) ===== */
+.app{display:grid;height:100vh;height:100dvh;
+  grid-template-columns:80px clamp(340px,30vw,420px) minmax(0,1fr);
+  grid-template-rows:64px minmax(0,1fr);
+  grid-template-areas:"bar bar bar" "nav panel stage"}
+
+/* Top app bar */
+.appbar{grid-area:bar;display:flex;align-items:center;gap:8px;padding:0 16px 0 20px}
+.brand{display:flex;align-items:center;gap:12px;min-width:0}
+.logo{width:40px;height:40px;border-radius:var(--r-md);background:var(--primary-container);color:var(--on-primary-container);display:grid;place-items:center;flex:none}
+.bt .t{font:400 22px/28px var(--font);white-space:nowrap}
+.bt .sub{font-size:12px;line-height:16px;color:var(--on-surface-variant)}
+.spacer{flex:1}
+.appbtn{appearance:none;border:0;height:40px;padding:0 24px 0 16px;border-radius:20px;background:var(--primary);color:var(--on-primary);
+  display:inline-flex;align-items:center;gap:8px;font:500 14px/20px var(--font);cursor:pointer;position:relative;overflow:hidden}
+.appbtn.rec{background:var(--error);color:var(--on-error)}
+
+/* Tombol ikon, state layer, FAB */
+.iconbtn{appearance:none;border:0;margin:0;padding:0;width:40px;height:40px;border-radius:50%;flex:none;
+  background:var(--secondary-container);color:var(--on-secondary-container);display:grid;place-items:center;cursor:pointer;position:relative;overflow:hidden}
+.iconbtn.filled{background:var(--primary);color:var(--on-primary)}
+.iconbtn.plain{background:none;color:var(--on-surface-variant)}
+.iconbtn:disabled{opacity:.38;cursor:default}
+.iconbtn:disabled::after{display:none}
+.bt{min-width:0}
+.bt .t{overflow:hidden;text-overflow:ellipsis}
+.val{cursor:pointer}
+.snack{position:fixed;left:104px;bottom:24px;z-index:20;max-width:min(420px,calc(100vw - 140px));padding:14px 16px;border-radius:var(--r-sm);
+  background:var(--on-surface);color:var(--surface);font:400 14px/20px var(--font);box-shadow:var(--e3);
+  opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}
+.snack.on{opacity:1;transform:none}
+.appbtn::after,.iconbtn::after,.fab::after,#panel button::after,.seg button::after{content:"";position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none;border-radius:inherit}
+.appbtn:hover::after,.iconbtn:hover::after,.fab:hover::after,#panel button:hover::after,.seg button:hover::after{opacity:.08}
+.appbtn:active::after,.iconbtn:active::after,.fab:active::after,#panel button:active::after,.seg button:active::after{opacity:.12}
+.fab{appearance:none;border:0;height:56px;padding:0 20px 0 16px;border-radius:var(--r-lg);background:var(--primary-container);color:var(--on-primary-container);
+  display:inline-flex;align-items:center;gap:12px;font:500 16px/24px var(--font);box-shadow:var(--e3);cursor:pointer;position:relative;overflow:hidden}
+.fab kbd{display:none}
+.fab.tonal{height:44px;padding:0 16px 0 12px;border-radius:14px;background:var(--secondary-container);color:var(--on-secondary-container);box-shadow:var(--e1);font:500 14px/20px var(--font);gap:8px}
+.goalbtns{display:flex;flex-direction:row;align-items:center;gap:12px}
+.rg{position:relative;touch-action:pan-y}
+.rg.drag input[type=range]::-webkit-slider-thumb{background:var(--tertiary);width:6px}
+.rg.drag input[type=range]::-moz-range-thumb{background:var(--tertiary);width:6px}
+@media (pointer:coarse){
+  /* Di layar sentuh, slider hanya bergerak kalau digeser dari handle-nya. Menyentuh jalur slider saat scroll tidak mengubah nilai. */
+  #panel .rg input[type=range]{pointer-events:none}
+}
+
+/* Navigation rail (desktop) dan navigation bar (mobile) memakai markup yang sama */
+.nav{grid-area:nav;display:flex;flex-direction:column;align-items:center;gap:12px;padding:12px 0}
+.nav button{appearance:none;border:0;background:none;margin:0;padding:0;width:80px;color:var(--on-surface-variant);
+  display:flex;flex-direction:column;align-items:center;gap:4px;font:500 12px/16px var(--font);cursor:pointer}
+.nav .pill{width:56px;height:32px;border-radius:16px;display:grid;place-items:center;transition:background .2s}
+.nav button:hover .pill{background:color-mix(in srgb,var(--on-surface) 8%,transparent)}
+.nav button[aria-current=page]{color:var(--on-surface);font-weight:700}
+.nav button[aria-current=page] .pill{background:var(--secondary-container);color:var(--on-secondary-container)}
+
+/* Side sheet berisi pengaturan */
+#panel{grid-area:panel;min-height:0;overflow:auto;padding:16px 12px 24px;margin:0 0 16px;background:var(--panel);border-radius:var(--r-xl);
+  scrollbar-width:thin;scrollbar-color:var(--outline-variant) transparent;overscroll-behavior:contain}
+.page{display:none}
+.page.active{display:block;animation:pg .22s ease-out}
+@keyframes pg{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.pagehead{padding:4px 8px 12px}
+.pagehead h2{margin:0;font:400 24px/32px var(--font);color:var(--on-surface)}
+.pagehead p{margin:2px 0 0;color:var(--on-surface-variant);font-size:13px}
+.m3card{background:var(--card);border-radius:var(--r-lg);padding:16px;margin:0 0 12px}
+.m3card h3{margin:0 0 4px;font:600 15px/24px var(--font);color:var(--primary);letter-spacing:.1px}
+.note{background:var(--tertiary-container);color:var(--on-tertiary-container);border-radius:var(--r-lg);padding:12px 16px;margin:0 0 12px;font-size:13px;line-height:20px}
+
+/* Kolom teks: outlined text field */
+.tf{position:relative;margin-top:16px}
+.tf>label{position:absolute;z-index:1;top:-9px;left:12px;max-width:calc(100% - 28px);margin:0;padding:0 4px;background:var(--card);
+  font:500 12px/16px var(--font);color:var(--on-surface-variant);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+.tf:focus-within>label{color:var(--primary)}
+#panel input[type=text],#panel input[type=number],#panel select{width:100%;height:48px;padding:0 16px;border:1px solid var(--outline);border-radius:4px;
+  background:transparent;color:var(--on-surface);font-size:16px;outline:0}
+#panel input[type=text]:focus,#panel input[type=number]:focus,#panel select:focus{border-color:var(--primary);box-shadow:inset 0 0 0 1px var(--primary)}
+#panel select{appearance:none;-webkit-appearance:none;padding-right:44px;text-overflow:ellipsis}
+#panel select option{background:var(--card);color:var(--on-surface)}
+.tf.sel::after{content:"";position:absolute;right:18px;top:17px;width:8px;height:8px;border:solid var(--on-surface-variant);border-width:0 2px 2px 0;transform:rotate(45deg);pointer-events:none}
+#panel input[type=color]{width:100%;height:48px;padding:6px;border:1px solid var(--outline);border-radius:4px;background:transparent;cursor:pointer}
+#panel input[type=color]::-webkit-color-swatch-wrapper{padding:0}
+#panel input[type=color]::-webkit-color-swatch{border:0;border-radius:2px}
+#panel input[type=color]::-moz-color-swatch{border:0;border-radius:2px}
+.row{display:flex;gap:12px}
+.row>*{flex:1;min-width:0}
+
+/* Label slider + nilai */
+#panel label:not(.chk){display:flex;justify-content:space-between;align-items:center;gap:8px;margin:14px 0 0;color:var(--on-surface-variant);font:500 13px/18px var(--font)}
+#panel .tf>label{display:block;position:absolute;top:-9px;left:12px;margin:0;padding:0 4px;font:500 12px/16px var(--font)}
+.val{float:none;padding:2px 10px;border-radius:var(--r-sm);background:var(--secondary-container);color:var(--on-secondary-container);font-size:12px;font-variant-numeric:tabular-nums}
+#panel input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:40px;margin:2px 0 0;padding:0;background:transparent;cursor:pointer;touch-action:pan-y;--p:50%}
+#panel input[type=range]::-webkit-slider-runnable-track{height:16px;border-radius:8px;background:linear-gradient(to right,var(--primary) var(--p),var(--secondary-container) var(--p))}
+#panel input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:4px;height:36px;margin-top:-10px;border-radius:2px;background:var(--primary);box-shadow:0 0 0 4px var(--card)}
+#panel input[type=range]::-moz-range-track{height:16px;border-radius:8px;background:linear-gradient(to right,var(--primary) var(--p),var(--secondary-container) var(--p))}
+#panel input[type=range]::-moz-range-thumb{width:4px;height:36px;border:0;border-radius:2px;background:var(--primary);box-shadow:0 0 0 4px var(--card)}
+
+/* Checkbox tampil sebagai switch */
+.chk{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:center;gap:16px;min-height:48px;margin:6px 0 0;color:var(--on-surface);font-size:14px;cursor:pointer}
+#panel input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:52px;height:32px;margin:0;border-radius:16px;border:2px solid var(--outline);background:var(--sc-highest);position:relative;cursor:pointer;transition:background .2s,border-color .2s}
+#panel input[type=checkbox]::after{content:"";position:absolute;top:50%;left:6px;width:16px;height:16px;margin-top:-8px;border-radius:50%;background:var(--outline);transition:left .2s,width .2s,height .2s,margin .2s,background .2s}
+#panel input[type=checkbox]:checked{background:var(--primary);border-color:var(--primary)}
+#panel input[type=checkbox]:checked::after{left:20px;width:24px;height:24px;margin-top:-12px;background:var(--on-primary)}
+
+/* Tombol di dalam panel */
+#panel button{appearance:none;border:0;height:40px;padding:0 24px;margin:12px 0 0;border-radius:20px;background:var(--primary);color:var(--on-primary);
+  font:500 14px/20px var(--font);letter-spacing:.1px;cursor:pointer;position:relative;overflow:hidden}
+#panel button.alt{background:var(--secondary-container);color:var(--on-secondary-container)}
+#panel button.red{background:var(--tertiary);color:var(--on-tertiary)}
+#panel button.danger{background:var(--error-container);color:var(--on-error-container)}
+#panel button:disabled{opacity:.38;cursor:default}
+#panel button:disabled::after{display:none}
+.btnrow{display:flex;gap:8px;flex-wrap:wrap}
+#panel input[type=file]{width:100%;margin-top:10px;padding:8px;border:1px dashed var(--outline);border-radius:var(--r-md);background:transparent;color:var(--on-surface-variant);font-size:12px}
+#panel input[type=file]::file-selector-button{margin-right:12px;height:32px;padding:0 16px;border:0;border-radius:16px;background:var(--secondary-container);color:var(--on-secondary-container);font:500 13px var(--font);cursor:pointer}
+.hint{margin-top:10px;color:var(--on-surface-variant);font-size:12px;line-height:18px}
+.info{margin-top:4px;min-height:16px;color:var(--primary);font-size:12px}
+
+/* Daftar yang bisa dibuka (geser teks) */
+details.txtbox{margin-top:10px;padding:0 14px 14px;border:1px solid var(--outline-variant);border-radius:var(--r-md)}
+details.txtbox>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;min-height:48px;font:500 14px/20px var(--font);color:var(--on-surface)}
+details.txtbox>summary::-webkit-details-marker{display:none}
+details.txtbox>summary::after{content:"";width:8px;height:8px;margin:-4px 4px 0 0;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg);transition:transform .2s,margin .2s}
+details.txtbox[open]>summary::after{transform:rotate(-135deg);margin-top:4px}
+
+/* ===== Panggung: preview + kontrol langsung ===== */
+.stage{grid-area:stage;min-width:0;min-height:0;display:flex;flex-direction:column;gap:12px;padding:0 16px 16px 4px;position:relative}
+.stagebar{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.seg{display:inline-flex;border:1px solid var(--outline);border-radius:20px;overflow:hidden}
+.seg button{appearance:none;border:0;border-right:1px solid var(--outline);height:38px;padding:0 16px;margin:0;background:transparent;color:var(--on-surface);font:500 13px/20px var(--font);cursor:pointer;position:relative;overflow:hidden}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--secondary-container);color:var(--on-secondary-container)}
+.stageinfo{color:var(--on-surface-variant);font-size:13px;white-space:nowrap}
+
+#viewWrap{flex:1;min-height:0;position:relative;overflow:hidden;border-radius:var(--r-xl);border:1px solid var(--outline-variant);
+  background:#777;background-image:linear-gradient(45deg,#666 25%,transparent 25%),linear-gradient(-45deg,#666 25%,transparent 25%),linear-gradient(45deg,transparent 75%,#666 75%),linear-gradient(-45deg,transparent 75%,#666 75%);
+  background-size:24px 24px;background-position:0 0,0 12px,12px -12px,-12px 0}
+#viewWrap.pink{background:#f4475d}#viewWrap.green{background:#00b140}#viewWrap.black{background:#000}#viewWrap.none{background:#2a2a2a}
+#cv{position:absolute}
+#recBadge{position:absolute;top:12px;right:12px;display:none;background:var(--error-container);color:var(--on-error-container);font:500 12px/16px var(--font);padding:6px 12px;border-radius:var(--r-sm);animation:rec 1.2s ease-in-out infinite}
+@keyframes rec{50%{opacity:.55}}
+.stagetoggle{display:none;position:absolute;top:8px;left:8px;width:36px;height:36px;background:color-mix(in srgb,var(--surface) 82%,transparent);color:var(--on-surface)}
+
+.live{display:grid;grid-template-columns:1fr auto 1fr auto;align-items:center;gap:24px;padding:14px 24px;background:var(--sc-high);border-radius:var(--r-xl)}
+.team{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
+.cap{display:flex;align-items:center;max-width:100%;font:500 12px/16px var(--font);color:var(--on-surface-variant);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.jersey{width:4px;height:14px;margin-right:6px;border-radius:2px;background:linear-gradient(to bottom,var(--c1,#fff) 50%,var(--c2,#888) 50%);flex:none}
+.ctl{display:flex;align-items:center;gap:8px}
+.score{min-width:2ch;text-align:center;font:700 32px/40px var(--font);font-variant-numeric:tabular-nums}
+.clock{min-width:5ch;text-align:center;font:700 26px/40px var(--font);font-variant-numeric:tabular-nums}
+.kbdhint{display:none;flex-wrap:wrap;gap:6px 18px;color:var(--on-surface-variant);font-size:12px;line-height:20px}
+kbd{padding:1px 7px;border:1px solid var(--outline);border-radius:6px;background:var(--sc);font:500 11px/16px var(--font)}
+
+@media (min-width:960px) and (hover:hover) and (pointer:fine){
+  .kbdhint{display:flex}
+  .fab kbd{display:inline-block;margin-left:2px;background:color-mix(in srgb,var(--on-primary-container) 12%,transparent);border-color:transparent;color:inherit}
+}
+
+/* ===== Mobile: panggung di atas, sheet di tengah, navigation bar di bawah ===== */
+@media (max-width:959px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto minmax(0,1fr) auto;grid-template-areas:"bar" "stage" "panel" "nav"}
+  .appbar{height:56px;padding:0 8px 0 16px}
+  .bt .t{font-size:18px;line-height:24px}
+  .appbar{gap:2px}
+  .snack{left:16px;bottom:calc(92px + env(safe-area-inset-bottom));max-width:calc(100vw - 210px)}
+  .bt .sub,.logo{display:none}
+  .appbtn{width:40px;padding:0;justify-content:center}
+  #expLbl{display:none}
+  .stage{padding:0 12px 10px;gap:8px}
+  .stagebar,.kbdhint{display:none}
+  #viewWrap{flex:none;height:36vh;height:36dvh;border-radius:20px;transition:height .25s ease}
+  body.stage-sm #viewWrap{height:22vh;height:22dvh}
+  .stagetoggle{display:grid}
+  .live{grid-template-columns:1fr auto 1fr;gap:8px;padding:8px 12px;border-radius:20px}
+  .iconbtn{width:36px;height:36px}
+  .score{font-size:24px;line-height:36px}
+  .clock{font-size:20px;line-height:36px}
+  .ctl{gap:6px}
+  #panel{margin:0;padding:12px 12px 168px;border-radius:var(--r-xl) var(--r-xl) 0 0}
+  .nav{flex-direction:row;justify-content:space-around;align-items:stretch;gap:0;padding:12px 4px calc(16px + env(safe-area-inset-bottom));background:var(--sc)}
+  .nav button{width:auto;flex:1}
+  .goalbtns{position:fixed;right:16px;bottom:calc(92px + env(safe-area-inset-bottom));z-index:5;flex-direction:column;align-items:flex-end;gap:10px}
+}
+/* HP landscape: rail di kiri, preview kiri, pengaturan kanan */
+@media (max-width:959px) and (orientation:landscape) and (max-height:540px){
+  .app{grid-template-columns:72px minmax(0,1fr) minmax(0,1fr);grid-template-rows:52px minmax(0,1fr);grid-template-areas:"bar bar bar" "nav stage panel"}
+  .appbar{height:52px}
+  .nav{flex-direction:column;align-items:center;justify-content:flex-start;gap:8px;padding:8px 0;background:transparent}
+  .nav button{width:72px;flex:none}
+  .stage{padding:0 8px 8px 0}
+  #viewWrap,body.stage-sm #viewWrap{flex:1;height:auto}
+  .stagetoggle{display:none}
+  #panel{margin:0 8px 8px 0;border-radius:var(--r-xl);padding:12px 12px 140px}
+  .goalbtns{bottom:16px}
+  .snack{left:96px;bottom:16px;max-width:calc(50vw - 120px)}
+}
+
+/* ===== Mode analog ===== */
+.iconbtn.on{background:var(--primary);color:var(--on-primary)}
+.liveAn{display:none;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:var(--sc-high);border-radius:var(--r-xl)}
+body.an .liveAn{display:flex}
+body.an .live{display:none}
+.liveAn .xy{min-width:11ch;color:var(--on-surface-variant);font:500 14px/20px var(--font);font-variant-numeric:tabular-nums}
+.fab.recording{background:var(--error);color:var(--on-error)}
+.anonly{display:none}
+body.an .anonly{display:inline}
+body.an .sbonly{display:none}
+body.an #viewWrap{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
+body.an #viewWrap:active{cursor:grabbing}
+#anCount{position:absolute;inset:0;display:none;place-items:center;font:700 120px/1 var(--font);color:#fff;text-shadow:0 2px 16px #0008;pointer-events:none}
+@media (max-width:959px){
+  .liveAn{padding:8px 12px;gap:8px;border-radius:20px}
+  .liveAn .xy{min-width:0;font-size:12px}
+  .liveAn .fab{height:48px}
+  .liveAn .fab.tonal{height:40px}
+}
+@media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+</style>
+<script>(function(){var t;try{t=localStorage.getItem("efb_theme")}catch(e){}if(!t)t=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";document.documentElement.dataset.theme=t;})();</script>
+
+</head>
+<body>
+<div class="app">
+  <header class="appbar">
+    <div class="brand">
+      <span class="logo"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M12 6v12M7 12h.01M17 12h.01"/></svg></span>
+      <div class="bt"><div class="t">eFootball Scoreboard</div><div class="sub">Simulator, tampilan Material 3</div></div>
+    </div>
+    <span class="spacer"></span>
+    <button class="iconbtn plain" id="modeBtn" aria-label="Mode analog" aria-pressed="false" title="Mode analog"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="13" cy="11" r="3.5"/></svg></button>
+    <button class="iconbtn plain" id="undoBtn" aria-label="Urungkan (Ctrl+Z)" title="Urungkan (Ctrl+Z)" disabled><svg class="ic" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg></button>
+    <button class="iconbtn plain" id="redoBtn" aria-label="Ulangi (Ctrl+Y)" title="Ulangi (Ctrl+Y)" disabled><svg class="ic" viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 000 12h3"/></svg></button>
+    <button class="iconbtn plain" id="themeBtn" aria-label="Ganti tema terang atau gelap"><svg class="ic" id="themeIc" viewBox="0 0 24 24"></svg></button>
+    <button class="appbtn" id="expBtn"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg><span id="expLbl">Ekspor video</span></button>
+  </header>
+
+  <nav class="nav" id="nav" aria-label="Menu utama">
+    <button data-page="tim" aria-current="page"><span class="pill"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="M12 6v12M7 12h.01M17 12h.01"/></svg></span>Tim</button>
+    <button data-page="gol" aria-current="false"><span class="pill"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8l3.5 2.5-1.3 4H9.8l-1.3-4zM12 3v5M15.5 10.5l5-1.5M14.2 14.5l3 4M9.8 14.5l-3 4M8.5 10.5l-5-1.5"/></svg></span>Gol</button>
+    <button data-page="kartu" aria-current="false"><span class="pill"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-3 9-3 10 0"/></svg></span>Kartu</button>
+    <button data-page="gaya" aria-current="false"><span class="pill"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.3c2 0 3.7-1.6 3.7-3.6C21 6.6 17 3 12 3z"/><path d="M7.5 11h.01M10 7.5h.01M15 7.5h.01"/></svg></span>Gaya</button>
+    <button data-page="analog" aria-current="false"><span class="pill"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="13" cy="11" r="3.5"/></svg></span>Analog</button>
+    <button data-page="ekspor" aria-current="false"><span class="pill"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg></span>Ekspor</button>
+  </nav>
+
+<div id="panel">
+  <h2>eFootball Scoreboard v11</h2>
+  <div class="hint">Kanvas 720×720 (sama dengan video contoh). Foto kartu dan logo otomatis dioptimalkan, jadi foto resolusi besar aman dipakai.</div>
+
+  <div class="btnrow">
+    <button id="btnResetLayout" class="alt">↺ Reset posisi &amp; ukuran</button>
+    <button id="btnResetScore" class="alt">Reset skor</button>
+  </div>
+  <div class="hint">Kalau posisi elemen berantakan, tekan "Reset posisi &amp; ukuran" untuk kembali ke layout contoh (termasuk posisi teks).</div>
+
+  <h3>Foto</h3>
+  <label>Foto kartu pemain (tempel foto saja)</label>
+  <input type="file" id="cardFile" accept="image/*">
+  <div class="info" id="cardInfo"></div>
+  <label>Foto logo klub</label>
+  <input type="file" id="clubFile" accept="image/*">
+  <div class="info" id="clubInfo"></div>
+  <div class="hint">Format JPG, PNG, atau WEBP. Kamu juga bisa menekan Ctrl+V untuk menempel foto kartu dari clipboard. HEIC belum didukung browser, ubah dulu ke JPG atau PNG.</div>
+
+  <h3>Kartu Pemain</h3>
+  <label>Lebar <span class="val" data-show="card.w"></span></label>
+  <input type="range" min="60" max="500" step="1" data-path="card.w">
+  <label class="chk"><input type="checkbox" data-path="card.lock"> Kunci rasio foto (tinggi otomatis)</label>
+  <label>Tinggi (aktif jika kunci rasio dimatikan) <span class="val" data-show="card.h"></span></label>
+  <input type="range" min="60" max="700" step="1" data-path="card.h">
+  <label>Posisi X <span class="val" data-show="card.x"></span></label>
+  <input type="range" min="0" max="720" step="1" data-path="card.x">
+  <label>Posisi Y <span class="val" data-show="card.y"></span></label>
+  <input type="range" min="0" max="720" step="1" data-path="card.y">
+
+  <h3>Logo Klub</h3>
+  <label>Lebar kotak <span class="val" data-show="club.w"></span></label>
+  <input type="range" min="40" max="240" step="1" data-path="club.w">
+  <label>Ukuran logo di dalam kotak <span class="val" data-show="club.logoScale"></span></label>
+  <input type="range" min="0.2" max="1.6" step="0.01" data-path="club.logoScale">
+  <label>Geser logo kiri/kanan <span class="val" data-show="club.logoX"></span></label>
+  <input type="range" min="-60" max="60" step="1" data-path="club.logoX">
+  <label>Geser logo atas/bawah <span class="val" data-show="club.logoY"></span></label>
+  <input type="range" min="-60" max="60" step="1" data-path="club.logoY">
+  <label>Posisi kotak X <span class="val" data-show="club.x"></span></label>
+  <input type="range" min="0" max="720" step="1" data-path="club.x">
+  <label>Posisi kotak Y <span class="val" data-show="club.y"></span></label>
+  <input type="range" min="0" max="720" step="1" data-path="club.y">
+
+  <h3>Preset Warna</h3>
+  <div class="btnrow">
+    <button id="presetVideo" class="alt">Kembalikan warna contoh</button>
+  </div>
+  <div class="hint">Mengembalikan semua warna ke contoh asli (navy, kuning, pink, palet RMA dan LIV).</div>
+
+  <h3>Font</h3>
+  <label>Upload file font milikmu (.ttf / .otf / .woff)</label>
+  <input type="file" id="fontFile" accept=".ttf,.otf,.woff,.woff2">
+  <div class="hint">Font resmi eFootball tidak disertakan. Font default memakai Arial Black.</div>
+
+  <h3>Tim Home</h3>
+  <div class="row">
+    <div><label>Singkatan</label><input type="text" maxlength="4" data-path="home.abbr"></div>
+    <div><label>Skor</label><input type="number" min="0" data-path="home.score"></div>
+  </div>
+  <label>Palet jersey (strip tipis di kiri scoreboard)</label>
+  <select id="homePal"></select>
+  <div class="row">
+    <div><label>Warna atas</label><input type="color" data-path="home.p1"></div>
+    <div><label>Warna bawah</label><input type="color" data-path="home.p2"></div>
+  </div>
+
+  <h3>Tim Away</h3>
+  <div class="row">
+    <div><label>Singkatan</label><input type="text" maxlength="4" data-path="away.abbr"></div>
+    <div><label>Skor</label><input type="number" min="0" data-path="away.score"></div>
+  </div>
+  <label>Palet jersey (strip tipis di kiri timer)</label>
+  <select id="awayPal"></select>
+  <div class="row">
+    <div><label>Warna atas</label><input type="color" data-path="away.p1"></div>
+    <div><label>Warna bawah</label><input type="color" data-path="away.p2"></div>
+  </div>
+  <div class="hint">Warna jersey perkiraan, kalau kurang pas ubah manual lewat dua kotak warna.</div>
+
+  <h3>Warna Umum</h3>
+  <div class="row">
+    <div><label>Navy (dasar)</label><input type="color" data-path="bar"></div>
+    <div><label>Kuning</label><input type="color" data-path="accent"></div>
+  </div>
+  <div class="row">
+    <div><label>Teks di navy</label><input type="color" data-path="barText"></div>
+    <div><label>Teks di kuning</label><input type="color" data-path="accentText"></div>
+  </div>
+  <div class="row">
+    <div><label>Kotak klub</label><input type="color" data-path="club.bg"></div>
+  </div>
+
+  <h3>Posisi Teks</h3>
+  <div class="hint">Geser tiap teks dari posisi aslinya. X: kiri (−) / kanan (+). Y: atas (−) / bawah (+). Satuan mengikuti ukuran kanvas 720.</div>
+  <div id="textPos"></div>
+
+  <h3>Waktu</h3>
+  <div class="row">
+    <div><label>Mulai (mm:ss)</label><input type="text" id="startIn" value="23:45"></div>
+    <div><label>Berhenti di (mm:ss)</label><input type="text" id="endIn" value="26:54"></div>
+  </div>
+  <div class="btnrow">
+    <button id="btnSet">Set waktu</button>
+    <button id="btnPlay" class="alt">Play / Pause</button>
+    <button id="btnPlus" class="alt">+1 detik</button>
+  </div>
+
+  <h3>Event Gol</h3>
+  <label>Tim pencetak</label>
+  <select data-path="goal.team"><option value="home">Home</option><option value="away">Away</option></select>
+  <label>Nama pemain (strip kuning)</label>
+  <input type="text" data-path="goal.name">
+  <div class="row">
+    <div><label>Nomor</label><input type="number" data-path="goal.num"></div>
+    <div><label>Gol hari ini</label><input type="number" min="1" data-path="goal.count"></div>
+  </div>
+  <label>Pencetak (By)</label>
+  <input type="text" data-path="goal.by">
+  <div class="row">
+    <div><label>Gol pada (mm:ss)</label><input type="text" id="goalAtIn" value="25:30"></div>
+    <div><label>Tampil (detik)</label><input type="number" min="1" data-path="goal.dur"></div>
+  </div>
+  <label class="chk"><input type="checkbox" data-path="goal.autoScore"> Skor otomatis bertambah saat gol</label>
+  <div class="btnrow">
+    <button id="btnGoalNow" class="alt">Tes animasi (skor tetap)</button>
+    <button id="btnGoalScore" class="red">Gol! (+skor)</button>
+    <button id="btnHideGoal" class="alt">Sembunyikan</button>
+  </div>
+
+  <h3>Scoreboard</h3>
+  <label>Ukuran <span class="val" data-show="board.s"></span></label>
+  <input type="range" min="0.5" max="2" step="0.01" data-path="board.s">
+  <label>Posisi X <span class="val" data-show="board.x"></span></label>
+  <input type="range" min="0" max="720" step="1" data-path="board.x">
+  <label>Posisi Y <span class="val" data-show="board.y"></span></label>
+  <input type="range" min="0" max="720" step="1" data-path="board.y">
+
+  <h3>Banner Gol</h3>
+  <label>Lebar <span class="val" data-show="goal.w"></span></label>
+  <input type="range" min="200" max="720" step="1" data-path="goal.w">
+  <label>Ukuran teks <span class="val" data-show="goal.fs"></span></label>
+  <input type="range" min="12" max="40" step="1" data-path="goal.fs">
+  <label>Posisi X <span class="val" data-show="goal.x"></span></label>
+  <input type="range" min="0" max="720" step="1" data-path="goal.x">
+  <label>Posisi Y <span class="val" data-show="goal.y"></span></label>
+  <input type="range" min="0" max="720" step="1" data-path="goal.y">
+
+  <h3>Watermark</h3>
+  <label class="chk"><input type="checkbox" data-path="wm.on"> Tampilkan watermark</label>
+  <label>Teks</label>
+  <input type="text" data-path="wm.text">
+  <label>Ukuran <span class="val" data-show="wm.size"></span></label>
+  <input type="range" min="8" max="60" step="1" data-path="wm.size">
+  <label>Posisi X <span class="val" data-show="wm.x"></span></label>
+  <input type="range" min="0" max="720" step="1" data-path="wm.x">
+  <label>Posisi Y <span class="val" data-show="wm.y"></span></label>
+  <input type="range" min="0" max="720" step="1" data-path="wm.y">
+
+  <h3>Gerakan Analog</h3>
+  <label>Mode sentuhan</label>
+  <select data-path="an.mode">
+    <option value="rel">Geser (relatif, jari bisa di mana saja)</option>
+    <option value="abs">Ikuti jari (mutlak)</option>
+  </select>
+  <label>Sensitivitas geser <span class="val" data-show="an.gain"></span></label>
+  <input type="range" min="0.3" max="3" step="0.1" data-path="an.gain">
+  <label>Kehalusan gerakan <span class="val" data-show="an.smooth"></span></label>
+  <input type="range" min="0" max="100" step="1" data-path="an.smooth">
+  <label>Jarak gerak maksimum (% dari dasar) <span class="val" data-show="an.travel"></span></label>
+  <input type="range" min="20" max="120" step="1" data-path="an.travel">
+  <label class="chk"><input type="checkbox" data-path="an.ret"> Kembali ke tengah saat dilepas</label>
+  <label>Hitung mundur sebelum rekam</label>
+  <select data-path="an.cd">
+    <option value="0">Tanpa hitung mundur</option>
+    <option value="3">3 detik</option>
+    <option value="5">5 detik</option>
+  </select>
+  <div class="hint">Mode Geser: sentuh di mana saja di preview lalu geser, analog bergerak sesuai arah geseran. Mode Ikuti jari: knob langsung menuju posisi jari.</div>
+
+  <h3>Tampilan Analog</h3>
+  <label>Posisi X <span class="val" data-show="an.x"></span></label>
+  <input type="range" min="0" max="720" step="1" data-path="an.x">
+  <label>Posisi Y <span class="val" data-show="an.y"></span></label>
+  <input type="range" min="0" max="720" step="1" data-path="an.y">
+  <label>Radius dasar <span class="val" data-show="an.r"></span></label>
+  <input type="range" min="30" max="320" step="1" data-path="an.r">
+  <label>Tebal cincin <span class="val" data-show="an.ring"></span></label>
+  <input type="range" min="0" max="60" step="1" data-path="an.ring">
+  <label>Ukuran knob (joystick) <span class="val" data-show="an.k"></span></label>
+  <input type="range" min="20" max="200" step="1" data-path="an.k">
+  <label>Opasitas lapisan belakang <span class="val" data-show="an.ringA"></span></label>
+  <input type="range" min="0" max="100" step="1" data-path="an.ringA">
+  <label>Opasitas lapisan kedua <span class="val" data-show="an.baseA"></span></label>
+  <input type="range" min="0" max="100" step="1" data-path="an.baseA">
+  <div class="row">
+    <div><label>Warna lapisan belakang</label><input type="color" data-path="an.ringC"></div>
+    <div><label>Warna lapisan kedua</label><input type="color" data-path="an.baseC"></div>
+  </div>
+  <div class="row">
+    <div><label>Knob terang</label><input type="color" data-path="an.kLight"></div>
+    <div><label>Knob gelap</label><input type="color" data-path="an.kDark"></div>
+  </div>
+  <label>Tutup knob</label>
+  <input type="color" data-path="an.kTop">
+  <div class="btnrow">
+    <button id="btnResetAnalog" class="alt">Reset pengaturan analog</button>
+  </div>
+
+  <h3>Ekspor Video</h3>
+  <label>Resolusi video</label>
+  <select id="resSel">
+    <option value="720">720×720 (sama dengan contoh)</option>
+    <option value="1080" selected>1080×1080 (lebih tajam)</option>
+    <option value="1440">1440×1440 (paling tajam, berat)</option>
+  </select>
+  <label>Frame rate (FPS)</label>
+  <select id="fpsSel">
+    <option value="30" selected>30 fps</option>
+    <option value="60">60 fps (lebih halus, file lebih besar)</option>
+  </select>
+  <label>Latar video hasil</label>
+  <select id="exportBg">
+    <option value="transparent" selected>Transparan (WEBM dengan alpha)</option>
+    <option value="#00b140">Hijau (untuk chroma key)</option>
+    <option value="#000000">Hitam</option>
+    <option value="#f4475d">Pink</option>
+    <option value="#ffffff">Putih</option>
+  </select>
+  <div class="hint">Mode Transparan selalu menghasilkan file .webm (VP8/VP9 dengan alpha), karena MP4 tidak mendukung transparansi. Gunakan Chrome atau Edge di komputer atau Android untuk hasil terbaik. Setelah selesai, cek hasilnya di editor video kamu, karena tidak semua aplikasi membaca alpha WEBM.</div>
+  <div class="btnrow">
+    <button id="btnRec" class="red">Ekspor video</button>
+    <button id="btnStopRec" class="alt" disabled>Stop rekam</button>
+  </div>
+  <div class="btnrow">
+    <button id="btnAmXml" class="alt" disabled>Unduh preset XML Alight Motion</button>
+  </div>
+  <div class="btnrow">
+    <button id="btnAmSb" class="alt">Unduh preset XML scoreboard Alight Motion</button>
+  </div>
+  <div class="hint">Preset scoreboard: layer, posisi, dan animasi mengikuti contoh XML buatanmu. Skor, jumlah gol, dan nama pemain dianggap kondisi sebelum gol. Foto pemain berupa kotak abu-abu, isi lewat Fill > Gambar di Alight Motion. Logo klub dan kartu dipasang manual.</div>
+  <div class="hint">Preset XML dibuat dari gerakan analog pada rekaman terakhir (mode analog). Rekam dulu seperti biasa, lalu tekan tombol ini. Ukuran proyek 1080×1080, posisi mengikuti X dan Y di Tampilan Analog.</div>
+  <div class="info" id="recInfo"></div>
+  <div class="hint">Video direkam real-time dari "Mulai" sampai "Berhenti di" (23:45–26:54 sekitar 3 menit). Biarkan tab tetap terbuka dan aktif, layar HP jangan dikunci. Dengan latar warna, hasilnya MP4 jika browser mendukung, kalau tidak WEBM.</div>
+
+  <h3>Simpan & Muat</h3>
+  <div class="btnrow">
+    <button id="btnExport" class="alt">Ekspor pengaturan (.json)</button>
+    <button id="btnImport" class="alt">Impor pengaturan</button>
+  </div>
+  <input type="file" id="importFile" accept=".json" style="display:none">
+  <div class="hint">Foto dan font perlu di-upload ulang setelah impor.</div>
+
+  <h3>Latar Preview</h3>
+  <select id="bgSel">
+    <option value="checker">Kotak transparan</option>
+    <option value="pink">Pink</option>
+    <option value="green">Hijau</option>
+    <option value="black">Hitam</option>
+    <option value="none">Abu gelap</option>
+  </select>
+</div>
+
+  <main class="stage">
+    <div class="stagebar">
+      <div class="seg" id="bgSeg" role="group" aria-label="Latar preview">
+        <button data-bg="checker" aria-pressed="true">Kotak</button><button data-bg="pink" aria-pressed="false">Pink</button><button data-bg="green" aria-pressed="false">Hijau</button><button data-bg="black" aria-pressed="false">Hitam</button><button data-bg="none" aria-pressed="false">Abu</button>
+      </div>
+      <span class="stageinfo" id="stageInfo"></span>
+    </div>
+
+    <div id="viewWrap">
+      <canvas id="cv" width="1080" height="1080"></canvas>
+      <div id="recBadge">● REC</div>
+      <div id="anCount"></div>
+      <button class="iconbtn stagetoggle" id="stageToggle" aria-label="Kecilkan atau besarkan preview"><svg class="ic" id="stageIc" viewBox="0 0 24 24"></svg></button>
+    </div>
+
+    <section class="live" id="live" aria-label="Kontrol langsung">
+      <div class="team">
+        <div class="cap"><i class="jersey" id="jH"></i><span id="lHn">HOME</span></div>
+        <div class="ctl">
+          <button class="iconbtn" data-score="home" data-d="-1" aria-label="Kurangi skor home"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+          <output class="score" id="lHs">0</output>
+          <button class="iconbtn" data-score="home" data-d="1" aria-label="Tambah skor home"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+      </div>
+      <div class="team">
+        <div class="cap">Waktu</div>
+        <div class="ctl">
+          <button class="iconbtn filled" id="liveToggle" aria-label="Play"><svg class="ic fill" id="liveIc" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+          <output class="clock" id="lClock">00:00</output>
+        </div>
+      </div>
+      <div class="team">
+        <div class="cap"><i class="jersey" id="jA"></i><span id="lAn">AWAY</span></div>
+        <div class="ctl">
+          <button class="iconbtn" data-score="away" data-d="-1" aria-label="Kurangi skor away"><svg class="ic" viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+          <output class="score" id="lAs">0</output>
+          <button class="iconbtn" data-score="away" data-d="1" aria-label="Tambah skor away"><svg class="ic" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+        </div>
+      </div>
+      <div class="goalbtns">
+        <button class="fab tonal" id="fabTest" title="Tes animasi tanpa menambah skor, pintasan T"><svg class="ic" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/></svg>Tes tanpa gol <kbd>T</kbd></button>
+        <button class="fab" id="fabGoal" title="Gol! (+skor), pintasan G"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 8l3.5 2.5-1.3 4H9.8l-1.3-4zM12 3v5M15.5 10.5l5-1.5M14.2 14.5l3 4M9.8 14.5l-3 4M8.5 10.5l-5-1.5"/></svg>Gol! <kbd>G</kbd></button>
+      </div>
+    </section>
+
+    <section class="liveAn" id="liveAn" aria-label="Kontrol analog">
+      <output class="xy" id="anXY">X 0 · Y 0</output>
+      <button class="fab" id="anRec"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="currentColor" stroke="none"/></svg>Mulai rekam</button>
+      <button class="fab tonal" id="anCenter"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Ke tengah</button>
+    </section>
+
+    <div class="kbdhint"><span class="sbonly"><kbd>Spasi</kbd> Play atau Pause</span><span class="sbonly"><kbd>G</kbd> Gol</span><span class="sbonly"><kbd>T</kbd> Tes animasi</span><span class="sbonly"><kbd>H</kbd> Sembunyikan banner</span><span class="anonly"><kbd>Spasi</kbd> Mulai atau stop rekam</span><span><kbd>1</kbd> sampai <kbd>6</kbd> pindah halaman</span><span class="anonly"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> atau <kbd>WASD</kbd> Gerak analog</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> Urungkan</span><span><kbd>Ctrl</kbd>+<kbd>Y</kbd> Ulangi</span></div>
+  </main>
+  <div class="snack" id="snack" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+/* =========================================================
+   GEOMETRI (diukur dari video contoh, kanvas logis 720×720)
+   ========================================================= */
+const W = 720, H = 720;
+const G = {
+  boardH: 52, boardW: 488, inset: 1.1,
+  z: { home:[0,113], s1:[114,163], s2:[167.5,216.5], away:[216.5,331], time:[331,434], icon:[436.5,488] },
+  stripeW: 3.8, homeStripeX: 1.7, awayStripeX: 325.2, stripeGap: 3,
+  nameH: 50, infoH: 52,
+  cardRatio: 1.42
+};
+
+const CLUBS = {
+  'Kustom': null,
+  'Real Madrid (contoh)': ['#ffffff', '#75b3d7'],
+  'Liverpool (contoh)':   ['#b12e25', '#f9f9ff'],
+  'Barcelona':   ['#004d98', '#a50044'],
+  'Man City':    ['#6cabdd', '#ffffff'],
+  'Man United':  ['#da291c', '#fbe122'],
+  'Chelsea':     ['#034694', '#ffffff'],
+  'Arsenal':     ['#ef0107', '#ffffff'],
+  'Tottenham':   ['#ffffff', '#132257'],
+  'Bayern':      ['#dc052d', '#ffffff'],
+  'Dortmund':    ['#fde100', '#000000'],
+  'PSG':         ['#004170', '#da291c'],
+  'Juventus':    ['#ffffff', '#000000'],
+  'AC Milan':    ['#fb090b', '#000000'],
+  'Inter':       ['#0068a8', '#000000'],
+  'Atletico':    ['#cb3524', '#ffffff'],
+  'Napoli':      ['#12a0d7', '#ffffff'],
+  'Ajax':        ['#ffffff', '#d2122e']
+};
+
+const PRESET_VIDEO = {
+  bar:'#000060', barText:'#e7e64d', accent:'#e7e64d', accentText:'#000060', club:'#e05157',
+  home:['#ffffff', '#75b3d7'], away:['#b12e25', '#f9f9ff']
+};
+
+/* Daftar teks yang bisa digeser (offset X/Y dari posisi asli) */
+const TEXT_ITEMS = [
+  ['hAbbr',  'Singkatan Home'],
+  ['aAbbr',  'Singkatan Away'],
+  ['hScore', 'Skor Home'],
+  ['aScore', 'Skor Away'],
+  ['time',   'Timer'],
+  ['name',   'Nama pemain (strip kuning)'],
+  ['today',  "Today's Goal"],
+  ['by',     'By (pencetak)']
+];
+const TXT_DEFAULT = {};
+TEXT_ITEMS.forEach(([k]) => { TXT_DEFAULT[k + 'X'] = 0; TXT_DEFAULT[k + 'Y'] = 0; });
+
+/* =========================================================
+   STATE
+   ========================================================= */
+/* Pengaturan analog (koordinat kanvas logis 720×720). Warna lapisan dasar hitam transparan: di atas latar hijau tampak hijau tua. */
+const AN_DEFAULT = { mode:'rel', gain:1, smooth:30, travel:65, ret:true, cd:0,
+  x:343, y:400, r:157, ring:12, k:101, ringA:20, baseA:40,
+  ringC:'#000000', baseC:'#000000', kLight:'#dcdcdc', kDark:'#858585', kTop:'#bdbdbd' };
+const S = {
+  font: 'Arial Black',
+  bar: PRESET_VIDEO.bar,
+  barText: PRESET_VIDEO.barText,
+  accent: PRESET_VIDEO.accent,
+  accentText: PRESET_VIDEO.accentText,
+  home: { abbr:'RMA', score:1, p1:PRESET_VIDEO.home[0], p2:PRESET_VIDEO.home[1] },
+  away: { abbr:'LIV', score:1, p1:PRESET_VIDEO.away[0], p2:PRESET_VIDEO.away[1] },
+  board: { x:50, y:111, s:1 },
+  goal: { team:'home', name:'Gareth Bale', num:11, count:1, by:'aditprtmm', dur:6, autoScore:true, x:50, y:164, w:488, fs:24 },
+  club: { x:538, y:164, w:104, bg:PRESET_VIDEO.club, logoScale:0.75, logoX:0, logoY:0 },
+  card: { x:52, y:284, w:225, h:320, lock:true },
+  wm:   { on:false, text:'@username', size:16, x:470, y:700 },
+  txt:  Object.assign({}, TXT_DEFAULT),
+  an:   Object.assign({}, AN_DEFAULT)
+};
+const LAYOUT_DEFAULT = JSON.parse(JSON.stringify({
+  board: S.board,
+  goal: { x:S.goal.x, y:S.goal.y, w:S.goal.w, fs:S.goal.fs },
+  club: { x:S.club.x, y:S.club.y, w:S.club.w, logoScale:S.club.logoScale, logoX:S.club.logoX, logoY:S.club.logoY },
+  card: { x:S.card.x, y:S.card.y, w:S.card.w, h:S.card.h, lock:S.card.lock },
+  wm:   { x:S.wm.x, y:S.wm.y, size:S.wm.size },
+  txt:  TXT_DEFAULT
+}));
+const SCORE_DEFAULT = { home:1, away:1, count:1 };
+const clk = { sec: 23*60+45, end: 26*60+54, running:false, timer:null };
+let startSec = 23*60+45;
+let goalAt = 25*60+30;
+let hideTimer = null;
+
+let cardPrep = null, clubPrep = null;
+
+const A = { goal:0, name:0, club:0, card:0 };
+let showing = false;
+
+let R = 1.5;
+let rec = null, recChunks = [], recMime = '', exporting = false, recAlpha = false, recFps = 30;
+let analogOn = false, anCd = null, anGo = false, recT0 = 0;
+let recFrameTimer = null;
+let anTrack = [], anTrackMs = 0, anTrackFps = 30, anTrackBg = 'transparent', anTrackCfg = null;
+
+/* =========================================================
+   HELPER
+   ========================================================= */
+const $ = id => document.getElementById(id);
+const fmt = s => String(Math.floor(s/60)).padStart(2,'0') + ':' + String(s%60).padStart(2,'0');
+function parseTime(t){
+  const v = String(t).trim();
+  if (!v) return null;
+  const p = v.split(':').map(Number);
+  if (p.some(isNaN)) return null;
+  return p.length === 1 ? p[0] : p[0]*60 + p[1];
+}
+const clamp = (v,a,b) => Math.max(a, Math.min(b, v));
+const ease = t => 1 - Math.pow(1 - clamp(t,0,1), 3);
+function getPath(o,p){ return p.split('.').reduce((a,k)=>a?.[k], o); }
+function setPath(o,p,v){ const k=p.split('.'); const l=k.pop(); k.reduce((a,x)=>a[x], o)[l]=v; }
+
+/* Bangun slider posisi teks (harus sebelum event binding di bawah) */
+(function buildTextControls(){
+  const box = $('textPos');
+  TEXT_ITEMS.forEach(([k, label]) => {
+    const d = document.createElement('details');
+    d.className = 'txtbox';
+    d.innerHTML =
+      `<summary>${label}</summary>` +
+      `<label>Geser X <span class="val" data-show="txt.${k}X"></span></label>` +
+      `<input type="range" min="-100" max="100" step="1" data-path="txt.${k}X">` +
+      `<label>Geser Y <span class="val" data-show="txt.${k}Y"></span></label>` +
+      `<input type="range" min="-100" max="100" step="1" data-path="txt.${k}Y">`;
+    box.appendChild(d);
+  });
+})();
+
+/* =========================================================
+   PIPELINE GAMBAR
+   ========================================================= */
+async function decodeFile(file){
+  try {
+    return await createImageBitmap(file, { imageOrientation: 'from-image' });
+  } catch (e) {
+    return await new Promise((res, rej) => {
+      const im = new Image();
+      const url = URL.createObjectURL(file);
+      im.onload = () => { URL.revokeObjectURL(url); res(im); };
+      im.onerror = () => { URL.revokeObjectURL(url); rej(new Error('decode gagal')); };
+      im.src = url;
+    });
+  }
+}
+
+function makeCanvas(w, h){
+  const c = document.createElement('canvas');
+  c.width = Math.max(1, Math.round(w));
+  c.height = Math.max(1, Math.round(h));
+  return c;
+}
+
+async function prepareImage(file, maxSide){
+  const src0 = await decodeFile(file);
+  const ow = src0.width || src0.naturalWidth;
+  const oh = src0.height || src0.naturalHeight;
+  if (!ow || !oh) throw new Error('ukuran gambar 0');
+
+  const k = Math.min(1, maxSide / Math.max(ow, oh));
+  const tw = Math.max(1, Math.round(ow * k));
+  const th = Math.max(1, Math.round(oh * k));
+
+  let cur = src0, cw = ow, ch = oh;
+  while (cw / 2 >= tw && ch / 2 >= th) {
+    const c = makeCanvas(cw / 2, ch / 2);
+    const x = c.getContext('2d');
+    x.imageSmoothingEnabled = true; x.imageSmoothingQuality = 'high';
+    x.drawImage(cur, 0, 0, c.width, c.height);
+    cur = c; cw = c.width; ch = c.height;
+  }
+  const out = makeCanvas(tw, th);
+  const ox = out.getContext('2d');
+  ox.imageSmoothingEnabled = true; ox.imageSmoothingQuality = 'high';
+  ox.drawImage(cur, 0, 0, tw, th);
+  if (src0.close) src0.close();
+  return { canvas: out, w: tw, h: th, origW: ow, origH: oh };
+}
+
+async function loadInto(kind, file){
+  const info = $(kind === 'card' ? 'cardInfo' : 'clubInfo');
+  if (!file) return;
+  info.style.color = '#7fd';
+  info.textContent = 'Memproses foto...';
+  try {
+    const prep = await prepareImage(file, kind === 'card' ? 1600 : 800);
+    if (kind === 'card') cardPrep = prep; else clubPrep = prep;
+    info.textContent = `OK: ${prep.origW}×${prep.origH} → ${prep.w}×${prep.h}`;
+    if (kind === 'card' && S.card.lock) S.card.h = Math.round(S.card.w * prep.h / prep.w);
+    syncInputs();
+  } catch (e) {
+    info.style.color = '#f77';
+    info.textContent = 'Gagal membaca foto. Pakai JPG, PNG, atau WEBP (HEIC belum didukung).';
+  }
+}
+
+/* =========================================================
+   CANVAS & RESOLUSI
+   ========================================================= */
+const cv = $('cv');
+const ctx = cv.getContext('2d', { alpha: true });
+
+function applyResolution(px){
+  R = px / 720;
+  cv.width = px; cv.height = px;
+}
+
+function fontStr(size){ return `bold ${size}px "${S.font}", Arial, sans-serif`; }
+
+function drawText(text, x, y, size, color, align='left', maxW=null){
+  let s = size;
+  if (maxW) {
+    ctx.font = fontStr(s);
+    const w = ctx.measureText(text).width;
+    if (w > maxW) s = size * (maxW / w);
+  }
+  ctx.font = fontStr(s);
+  ctx.fillStyle = color;
+  ctx.textAlign = align;
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y);
+}
+
+function drawLogo(cx, cy, r, color){
+  const t = r * 0.35;
+  const cut = r * 0.645;
+  const barH = r * 0.355;
+  ctx.fillStyle = color;
+  const ring = () => {
+    ctx.beginPath();
+    ctx.arc(cx, cy, r, 0, Math.PI*2);
+    ctx.arc(cx, cy, r - t, 0, Math.PI*2, true);
+    ctx.fill('evenodd');
+  };
+  ctx.save(); ctx.beginPath(); ctx.rect(cx - r - 1, cy - r - 1, 2*r + 2, r - cut + 1); ctx.clip(); ring(); ctx.restore();
+  ctx.save(); ctx.beginPath(); ctx.rect(cx - r - 1, cy + cut, 2*r + 2, r - cut + 1); ctx.clip(); ring(); ctx.restore();
+  ctx.fillRect(cx - r*0.88, cy - barH, r*1.76, barH*2);
+}
+
+function drawBoard(){
+  const b = S.board, k = b.s, z = G.z, T = S.txt;
+  const X = v => b.x + v * k;
+  const y0 = b.y, h = G.boardH * k, ins = G.inset * k;
+  const cy = y0 + h/2;
+
+  ctx.fillStyle = S.bar;
+  ctx.fillRect(b.x, y0, G.boardW * k, h);
+
+  ctx.fillStyle = S.accent;
+  for (const key of ['s1', 's2', 'time']) {
+    ctx.fillRect(X(z[key][0]), y0 + ins, (z[key][1] - z[key][0]) * k, h - 2*ins);
+  }
+
+  const innerH = h - 2*ins;
+  const gap = G.stripeGap * k;
+  const half = (innerH - gap) / 2;
+  const sw = G.stripeW * k;
+  const stripe = (x, c1, c2) => {
+    ctx.fillStyle = c1; ctx.fillRect(x, y0 + ins, sw, half);
+    ctx.fillStyle = c2; ctx.fillRect(x, y0 + ins + half + gap, sw, half);
+  };
+  stripe(X(G.homeStripeX), S.home.p1, S.home.p2);
+  stripe(X(G.awayStripeX), S.away.p1, S.away.p2);
+
+  // offset teks (dikali ukuran scoreboard supaya ikut skala)
+  const ox = key => (T[key + 'X'] || 0) * k;
+  const oy = key => (T[key + 'Y'] || 0) * k;
+
+  const hx0 = G.homeStripeX + G.stripeW, hx1 = z.home[1];
+  drawText(S.home.abbr, X((hx0 + hx1)/2) + ox('hAbbr'), cy + oy('hAbbr'), 31*k, S.barText, 'center', (hx1 - hx0 - 14) * k);
+  const ax0 = z.away[0], ax1 = G.awayStripeX;
+  drawText(S.away.abbr, X((ax0 + ax1)/2) + ox('aAbbr'), cy + oy('aAbbr'), 31*k, S.barText, 'center', (ax1 - ax0 - 14) * k);
+
+  drawText(String(S.home.score), X((z.s1[0] + z.s1[1])/2) + ox('hScore'), cy + oy('hScore'), 40*k, S.accentText, 'center', (z.s1[1] - z.s1[0] - 8) * k);
+  drawText(String(S.away.score), X((z.s2[0] + z.s2[1])/2) + ox('aScore'), cy + oy('aScore'), 40*k, S.accentText, 'center', (z.s2[1] - z.s2[0] - 8) * k);
+
+  drawText(fmt(clk.sec), X((z.time[0] + z.time[1])/2) + ox('time'), cy + oy('time'), 38*k, S.accentText, 'center', (z.time[1] - z.time[0] - 8) * k);
+
+  drawLogo(X((z.icon[0] + z.icon[1])/2), cy, 18*k, S.barText);
+}
+
+function cardDims(){
+  const w = S.card.w;
+  const ratio = cardPrep ? cardPrep.h / cardPrep.w : G.cardRatio;
+  const h = S.card.lock ? w * ratio : S.card.h;
+  return { w, h };
+}
+
+function drawCard(){
+  if (A.card <= 0) return;
+  const c = S.card;
+  const d = cardDims();
+  const bannerBottom = S.goal.y + G.nameH + G.infoH;
+  const startY = bannerBottom - d.h;
+  const y = startY + (c.y - startY) * ease(A.card);
+  ctx.save();
+  ctx.beginPath(); ctx.rect(0, bannerBottom, W, H); ctx.clip();
+  if (cardPrep) {
+    ctx.drawImage(cardPrep.canvas, c.x, y, d.w, d.h);
+  } else {
+    ctx.fillStyle = '#1c3d9a'; ctx.fillRect(c.x, y, d.w, d.h);
+    ctx.strokeStyle = '#b07a2a'; ctx.lineWidth = 5;
+    ctx.strokeRect(c.x + 2.5, y + 2.5, d.w - 5, d.h - 5);
+  }
+  ctx.restore();
+}
+
+function drawGoal(){
+  const g = S.goal, T = S.txt;
+  const x = g.x, w = g.w;
+  const nh = G.nameH, ih = G.infoH;
+  const yFinalName = g.y;
+  const yFinalInfo = g.y + nh;
+  const yStart = S.board.y;
+
+  if (A.goal > 0) {
+    const iy = yStart + (yFinalInfo - yStart) * ease(A.goal);
+    ctx.fillStyle = S.bar; ctx.fillRect(x, iy, w, ih);
+    drawText(`Today's Goal : ${g.count}`, x + 25 + (T.todayX||0), iy + ih/2 + (T.todayY||0), g.fs, S.barText, 'left', w*0.5);
+    drawText(`By : ${g.by}`, x + w - 25 + (T.byX||0), iy + ih/2 + (T.byY||0), g.fs, S.barText, 'right', w*0.42);
+  }
+
+  if (A.name > 0) {
+    const ny = yStart + (yFinalName - yStart) * ease(A.name);
+    ctx.fillStyle = S.accent; ctx.fillRect(x, ny, w, nh);
+    drawText(`${g.num} ${g.name}`, x + 25 + (T.nameX||0), ny + nh/2 + (T.nameY||0), g.fs, S.accentText, 'left', w - 40);
+  }
+
+  if (A.club > 0) {
+    const cy = yStart + (S.club.y - yStart) * ease(A.club);
+    const ch = nh + ih;
+    ctx.fillStyle = S.club.bg; ctx.fillRect(S.club.x, cy, S.club.w, ch);
+    if (clubPrep) {
+      const fit = Math.min(S.club.w / clubPrep.w, ch / clubPrep.h) * S.club.logoScale;
+      const dw = clubPrep.w * fit, dh = clubPrep.h * fit;
+      const lx = S.club.x + (S.club.w - dw)/2 + S.club.logoX;
+      const ly = cy + (ch - dh)/2 + S.club.logoY;
+      ctx.save();
+      ctx.beginPath(); ctx.rect(S.club.x, cy, S.club.w, ch); ctx.clip();
+      ctx.drawImage(clubPrep.canvas, lx, ly, dw, dh);
+      ctx.restore();
+    }
+  }
+}
+
+function drawWatermark(){
+  if (!S.wm.on) return;
+  drawText(S.wm.text, S.wm.x, S.wm.y, S.wm.size, '#ffffff', 'left');
+}
+
+/* =========================================================
+   MODE ANALOG
+   ========================================================= */
+const AP = { x:0, y:0, down:false }, AT = { x:0, y:0 }, anKeys = new Set();
+const anMax = () => S.an.travel / 100 * S.an.r;
+function anLimit(p){
+  const m = anMax(), d = Math.hypot(p.x, p.y);
+  if (d > m) { p.x *= m / d; p.y *= m / d; }
+}
+function stepAnalog(dt){
+  const a = S.an;
+  if (anKeys.size && !AP.down) {
+    const dx = (anKeys.has('r') ? 1 : 0) - (anKeys.has('l') ? 1 : 0), dy = (anKeys.has('d') ? 1 : 0) - (anKeys.has('u') ? 1 : 0);
+    const d = Math.hypot(dx, dy) || 1, m = anMax();
+    AT.x = dx / d * m; AT.y = dy / d * m;
+  } else if (!AP.down && a.ret) { AT.x = 0; AT.y = 0; }
+  anLimit(AT);
+  if (a.smooth <= 0) { AP.x = AT.x; AP.y = AT.y; return; }
+  const k = 1 - Math.exp(-dt * (3 + 57 * Math.pow(1 - a.smooth / 100, 2)));
+  AP.x += (AT.x - AP.x) * k; AP.y += (AT.y - AP.y) * k;
+}
+function drawAnalog(){
+  const a = S.an, cx = a.x, cy = a.y, r = a.r, ri = Math.max(0, r - a.ring), T = Math.PI * 2;
+  ctx.save();
+  // lapisan paling belakang (cincin), transparan tipis
+  ctx.globalAlpha = a.ringA / 100; ctx.fillStyle = a.ringC;
+  ctx.beginPath(); ctx.arc(cx, cy, r, 0, T); ctx.arc(cx, cy, ri, 0, T, true); ctx.fill('evenodd');
+  // lapisan kedua, sedikit lebih tua, transparan tipis
+  ctx.globalAlpha = a.baseA / 100; ctx.fillStyle = a.baseC;
+  ctx.beginPath(); ctx.arc(cx, cy, ri, 0, T); ctx.fill();
+  // joystick: tidak transparan
+  ctx.globalAlpha = 1;
+  const kx = cx + AP.x, ky = cy + AP.y, kr = a.k;
+  const g = ctx.createLinearGradient(kx - kr * .7, ky - kr * .7, kx + kr * .7, ky + kr * .7);
+  g.addColorStop(0, a.kLight); g.addColorStop(1, a.kDark);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(kx, ky, kr, 0, T); ctx.fill();
+  ctx.fillStyle = a.kTop; ctx.beginPath(); ctx.arc(kx, ky, kr * .68, 0, T); ctx.fill();
+  ctx.restore();
+}
+
+function draw(){
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.clearRect(0, 0, cv.width, cv.height); // kanvas dibersihkan jadi transparan penuh
+  ctx.setTransform(R, 0, 0, R, 0, 0);
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+  if (exporting) {
+    const bg = $('exportBg').value;
+    if (bg !== 'transparent') { ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); }
+  }
+  if (analogOn) { drawAnalog(); return; }
+  drawCard();
+  drawGoal();
+  drawBoard();
+  drawWatermark();
+}
+
+/* =========================================================
+   ANIMASI
+   ========================================================= */
+function updateAnim(dt){
+  if (showing) {
+    A.goal = Math.min(1, A.goal + dt/0.45);
+    if (A.goal > 0.45) A.name = Math.min(1, A.name + dt/0.4);
+    if (A.name > 0.6) A.club = Math.min(1, A.club + dt/0.4);
+    if (A.club > 0.6) A.card = Math.min(1, A.card + dt/0.6);
+  } else {
+    A.card = Math.max(0, A.card - dt/0.35);
+    if (A.card <= 0) {
+      A.club = Math.max(0, A.club - dt/0.3);
+      A.name = Math.max(0, A.name - dt/0.3);
+    }
+    if (A.club <= 0 && A.name <= 0) A.goal = Math.max(0, A.goal - dt/0.35);
+  }
+}
+function showGoal(){
+  showing = true;
+  clearTimeout(hideTimer);
+  hideTimer = setTimeout(hideGoal, S.goal.dur * 1000);
+}
+function hideGoal(){ showing = false; clearTimeout(hideTimer); }
+function resetAnim(){ showing = false; clearTimeout(hideTimer); A.goal = A.name = A.club = A.card = 0; }
+function triggerGoal(withScore = true){
+  if (withScore) {
+    const t = S.goal.team;
+    if (S.goal.autoScore) S[t].score = (parseInt(S[t].score)||0) + 1;
+    S.goal.count = (parseInt(S.goal.count)||0) + 1;
+  }
+  showGoal();
+  syncInputs();
+}
+
+let lastT = performance.now();
+function loop(now){
+  const dt = Math.min(0.05, (now - lastT) / 1000);
+  lastT = now;
+  updateAnim(dt);
+  if (analogOn) stepAnalog(dt);
+  if (analogOn && exporting) anTrack.push([performance.now() - recT0, AP.x, AP.y]);
+  draw();
+  requestAnimationFrame(loop);
+}
+
+/* =========================================================
+   JAM
+   ========================================================= */
+function tick(){
+  clk.sec += 1;
+  if (clk.end !== null && clk.sec >= clk.end) {
+    clk.sec = clk.end; pause();
+    if (exporting) setTimeout(stopRecord, 600);
+    return;
+  }
+  if (goalAt !== null && clk.sec === goalAt) triggerGoal();
+}
+function play(){
+  if (clk.running) return;
+  clk.running = true;
+  clk.timer = setInterval(tick, 1000);
+  $('btnPlay').textContent = 'Pause';
+}
+function pause(){
+  clk.running = false;
+  clearInterval(clk.timer);
+  $('btnPlay').textContent = 'Play / Pause';
+}
+
+/* =========================================================
+   REKAM VIDEO
+   ========================================================= */
+function pickMime(alpha){
+  // Alpha hanya bisa lewat WEBM (VP8/VP9). MP4/H.264 tidak punya alpha.
+  const webm = ['video/webm;codecs=vp8', 'video/webm;codecs=vp9', 'video/webm'];
+  const mixed = ['video/mp4;codecs=avc1.42E01E', 'video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'];
+  return (alpha ? webm : mixed).find(m => MediaRecorder.isTypeSupported(m)) || '';
+}
+
+
+/* =========================================================
+   MP4 LANGSUNG (WebCodecs + muxer sendiri)
+   MediaRecorder menghasilkan MP4 fragmentasi yang durasinya salah dibaca galeri, WA, dan Alight Motion.
+   Di sini frame dikodekan H.264 lalu dibungkus MP4 biasa dengan jumlah frame dan durasi yang pasti.
+   ========================================================= */
+function mp4Mux({ w, h, fps, avcC, samples }){
+  const cat = (...a) => { let L = 0; a.forEach(x => L += x.length); const o = new Uint8Array(L); let q = 0; a.forEach(x => { o.set(x, q); q += x.length; }); return o; };
+  const U = (...b) => Uint8Array.from(b);
+  const u32 = v => U(v >>> 24, v >>> 16, v >>> 8, v), u16 = v => U(v >>> 8, v);
+  const str = t => U(...[...t].map(c => c.charCodeAt(0)));
+  const zeros = n => new Uint8Array(n);
+  const box = (t, ...p) => { const body = cat(...p); return cat(u32(body.length + 8), str(t), body); };
+  const full = (t, ver, flags, ...p) => box(t, U(ver, flags >>> 16, flags >>> 8, flags), ...p);
+  const n = samples.length, TS = 90000, dt = Math.round(TS / fps), movDur = Math.round(n * 1000 / fps);
+  const matrix = cat(u32(0x10000), zeros(12), u32(0x10000), zeros(12), u32(0x40000000));
+  const keys = []; samples.forEach((x, i) => { if (x.key) keys.push(i + 1); });
+  if (!keys.length) keys.push(1);
+  const sizes = cat(...samples.map(x => u32(x.d.length)));
+  const ftyp = box('ftyp', str('isom'), u32(512), str('isom'), str('iso2'), str('avc1'), str('mp41'));
+  const buildMoov = off => box('moov',
+    full('mvhd', 0, 0, u32(0), u32(0), u32(1000), u32(movDur), u32(0x10000), u16(0x100), zeros(10), matrix, zeros(24), u32(2)),
+    box('trak',
+      full('tkhd', 0, 3, u32(0), u32(0), u32(1), zeros(4), u32(movDur), zeros(8), u16(0), u16(0), u16(0), zeros(2), matrix, u32(w * 65536), u32(h * 65536)),
+      box('mdia',
+        full('mdhd', 0, 0, u32(0), u32(0), u32(TS), u32(n * dt), u16(0x55C4), u16(0)),
+        full('hdlr', 0, 0, u32(0), str('vide'), zeros(12), str('VideoHandler'), zeros(1)),
+        box('minf',
+          full('vmhd', 0, 1, zeros(8)),
+          box('dinf', full('dref', 0, 0, u32(1), full('url ', 0, 1))),
+          box('stbl',
+            full('stsd', 0, 0, u32(1), box('avc1', zeros(6), u16(1), zeros(16), u16(w), u16(h), u32(0x480000), u32(0x480000), zeros(4), u16(1), zeros(32), u16(0x18), u16(0xFFFF), box('avcC', avcC))),
+            full('stts', 0, 0, u32(1), u32(n), u32(dt)),
+            full('stss', 0, 0, u32(keys.length), cat(...keys.map(u32))),
+            full('stsc', 0, 0, u32(1), u32(1), u32(n), u32(1)),
+            full('stsz', 0, 0, u32(0), u32(n), sizes),
+            full('stco', 0, 0, u32(1), u32(off)))))));
+  const moovLen = buildMoov(0).length;
+  const moov = buildMoov(ftyp.length + moovLen + 8);
+  let total = 0; samples.forEach(x => total += x.d.length);
+  return cat(ftyp, moov, u32(total + 8), str('mdat'), ...samples.map(x => x.d));
+}
+async function wcPick(w, h, fps, bps){
+  if (typeof VideoEncoder === 'undefined' || typeof VideoFrame === 'undefined') return null;
+  for (const codec of ['avc1.640033', 'avc1.640032', 'avc1.640028', 'avc1.4D0028', 'avc1.42E01F']) {
+    const c = { codec, width: w, height: h, bitrate: bps, framerate: fps, latencyMode: 'realtime', avc: { format: 'avc' } };
+    try { const r = await VideoEncoder.isConfigSupported(c); if (r && r.supported) return c; } catch (e) {}
+  }
+  return null;
+}
+function wcMakeRecorder(cfg, canvas, fps, onDone){
+  const samples = []; let avcC = null, count = 0, timer = null, t0 = 0, failed = null;
+  const enc = new VideoEncoder({
+    output: (chunk, meta) => {
+      const d = meta && meta.decoderConfig && meta.decoderConfig.description;
+      if (d) avcC = ArrayBuffer.isView(d) ? new Uint8Array(d.buffer, d.byteOffset, d.byteLength).slice() : new Uint8Array(d.slice(0));
+      const b = new Uint8Array(chunk.byteLength); chunk.copyTo(b); samples.push({ d: b, key: chunk.type === 'key' });
+    },
+    error: e => { failed = e; }
+  });
+  enc.configure(cfg);
+  const pump = () => {
+    const target = Math.floor((performance.now() - t0) * fps / 1000) + 1;
+    while (count < target && enc.encodeQueueSize < 20 && !failed) {
+      const f = new VideoFrame(canvas, { timestamp: Math.round(count * 1e6 / fps) });
+      enc.encode(f, { keyFrame: count % (fps * 2) === 0 });
+      f.close(); count++;
+    }
+  };
+  const r = {
+    state: 'inactive', mimeType: 'video/mp4',
+    start(){ r.state = 'recording'; t0 = performance.now(); pump(); timer = setInterval(pump, 1000 / fps / 2); },
+    stop(){
+      if (r.state === 'inactive') return;
+      r.state = 'inactive'; clearInterval(timer); pump();
+      enc.flush().then(() => {
+        enc.close();
+        if (!avcC || !samples.length) throw (failed || new Error('tidak ada frame'));
+        onDone(new Blob([mp4Mux({ w: canvas.width, h: canvas.height, fps, avcC, samples })], { type: 'video/mp4' }));
+      }).catch(e => onDone(null, e));
+    }
+  };
+  return r;
+}
+function finishRec(blob, ext, err){
+  if (blob) {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = analogOn ? `efootball_analog_${Math.round(R * 720)}px_${recFps}fps${recAlpha ? '_alpha' : ''}.${ext}` : `efootball_scoreboard_${fmt(startSec).replace(':','-')}_${fmt(clk.end).replace(':','-')}_${recFps}fps${recAlpha ? '_alpha' : ''}.${ext}`;
+    document.body.appendChild(a); a.click(); a.remove();
+  }
+  exporting = false; clearInterval(recFrameTimer);
+  $('btnAmXml').disabled = !(anTrackCfg && anTrack.length > 1);
+  $('recBadge').style.display = 'none';
+  $('btnRec').disabled = false; $('btnStopRec').disabled = true;
+  $('resSel').disabled = false; $('fpsSel').disabled = false; $('exportBg').disabled = false;
+  $('recInfo').textContent = blob ? `Selesai: ${ext.toUpperCase()}, ${recFps} fps${recAlpha ? ', transparan' : ''}, ${(blob.size/1048576).toFixed(1)} MB` : `Gagal membuat video: ${err && err.message ? err.message : 'tidak diketahui'}`;
+}
+async function startRecord(){
+  if (!analogOn && clk.end === null) { alert('Isi "Berhenti di" dulu.'); return; }
+  if (exporting) return;
+  if (analogOn && +S.an.cd > 0 && !anGo) {
+    const c = $('anCount');
+    if (anCd) { clearTimeout(anCd); anCd = null; c.style.display = 'none'; return; } // tekan lagi = batal
+    let n = +S.an.cd;
+    const t = () => {
+      if (n <= 0) { c.style.display = 'none'; anCd = null; anGo = true; startRecord(); anGo = false; return; }
+      c.style.display = 'grid'; c.textContent = n--; anCd = setTimeout(t, 1000);
+    };
+    t(); return;
+  }
+  if (typeof MediaRecorder === 'undefined') { alert('Browser ini tidak mendukung perekaman video.'); return; }
+
+  recAlpha = $('exportBg').value === 'transparent';
+  recFps = parseInt($('fpsSel').value) || 30;
+  recMime = pickMime(recAlpha);
+  if (recAlpha && !recMime) { alert('Browser ini tidak mendukung rekam WEBM, jadi video transparan tidak bisa dibuat. Coba Chrome atau Edge.'); return; }
+  const bps = Math.round(6000000 * R * R * (recFps / 30));
+  const wc = recAlpha ? null : await wcPick(cv.width, cv.height, recFps, bps);
+
+  if (!analogOn) {
+    pause();
+    clk.sec = startSec;
+    resetAnim();
+  }
+  recT0 = performance.now();
+  anTrack = [[0, AP.x, AP.y]]; anTrackCfg = analogOn ? JSON.parse(JSON.stringify(S.an)) : null;
+  anTrackFps = recFps; anTrackBg = $('exportBg').value;
+  $('btnAmXml').disabled = true;
+  $('recBadge').textContent = '● REC';
+
+  if (wc) {
+    rec = wcMakeRecorder(wc, cv, recFps, (blob, err) => finishRec(blob, 'mp4', err));
+  } else {
+    // frame dikirim dengan ritme tetap supaya durasi terbaca benar di galeri, WA, dan Alight Motion
+    let stream = cv.captureStream(0), vt = stream.getVideoTracks()[0];
+    if (vt && typeof vt.requestFrame === 'function') {
+      clearInterval(recFrameTimer);
+      recFrameTimer = setInterval(() => { try { vt.requestFrame(); } catch (e) {} }, 1000 / recFps);
+    } else { stream = cv.captureStream(recFps); }
+    try {
+      rec = new MediaRecorder(stream, recMime ? { mimeType: recMime, videoBitsPerSecond: bps } : { videoBitsPerSecond: bps });
+    } catch (e) {
+      rec = new MediaRecorder(stream);
+    }
+    recChunks = [];
+    rec.ondataavailable = e => { if (e.data && e.data.size) recChunks.push(e.data); };
+    rec.onstop = () => {
+      const type = (rec.mimeType || recMime || 'video/webm').split(';')[0];
+      finishRec(new Blob(recChunks, { type }), type.includes('mp4') ? 'mp4' : 'webm');
+    };
+  }
+  exporting = true;
+  $('recBadge').style.display = 'block';
+  $('btnRec').disabled = true; $('btnStopRec').disabled = false;
+  $('resSel').disabled = true; $('fpsSel').disabled = true; $('exportBg').disabled = true;
+  $('recInfo').textContent = `Merekam ${recFps} fps${recAlpha ? ' (transparan)' : ''}...`;
+  if (wc) rec.start(); else rec.start(250);
+  if (!analogOn) play();
+}
+function stopRecord(){
+  pause();
+  if (exporting && analogOn) { anTrackMs = performance.now() - recT0; anTrack.push([anTrackMs, AP.x, AP.y]); }
+  if (rec && rec.state !== 'inactive') rec.stop();
+}
+
+/* =========================================================
+   INPUT BINDING
+   ========================================================= */
+function syncInputs(){
+  document.querySelectorAll('[data-path]').forEach(el => {
+    if (el === document.activeElement) return;
+    const v = getPath(S, el.dataset.path);
+    if (el.type === 'checkbox') el.checked = !!v;
+    else if (String(el.value) !== String(v)) el.value = v;
+  });
+  document.querySelectorAll('[data-show]').forEach(el => {
+    const v = getPath(S, el.dataset.show);
+    el.textContent = typeof v === 'number' ? (Number.isInteger(v) ? v : v.toFixed(2)) : v;
+  });
+}
+document.querySelectorAll('input[data-path]').forEach(el => {
+  el.addEventListener('input', () => {
+    let v;
+    if (el.type === 'checkbox') v = el.checked;
+    else if (el.type === 'number' || el.type === 'range') v = parseFloat(el.value) || 0;
+    else v = el.value;
+    setPath(S, el.dataset.path, v);
+    if (S.card.lock && cardPrep && (el.dataset.path === 'card.w' || el.dataset.path === 'card.lock')) {
+      S.card.h = Math.round(S.card.w * cardPrep.h / cardPrep.w);
+    }
+    syncInputs();
+  });
+});
+document.querySelectorAll('select[data-path]').forEach(el => {
+  el.addEventListener('change', () => { setPath(S, el.dataset.path, el.value); syncInputs(); });
+});
+
+/* =========================================================
+   RESET
+   ========================================================= */
+function resetLayout(){
+  for (const k of Object.keys(LAYOUT_DEFAULT)) Object.assign(S[k], LAYOUT_DEFAULT[k]);
+  if (cardPrep && S.card.lock) S.card.h = Math.round(S.card.w * cardPrep.h / cardPrep.w);
+  syncInputs();
+}
+function resetScore(){
+  S.home.score = SCORE_DEFAULT.home; S.away.score = SCORE_DEFAULT.away; S.goal.count = SCORE_DEFAULT.count;
+  syncInputs();
+}
+$('btnResetLayout').addEventListener('click', resetLayout);
+$('btnResetScore').addEventListener('click', resetScore);
+
+/* Cegah slider ikut bergeser saat panel di-scroll dengan jari */
+document.querySelectorAll('#panel input[type=range]').forEach(el => {
+  let sx = 0, sy = 0, startVal = null, mode = null;
+  el.addEventListener('touchstart', e => {
+    const t = e.touches[0]; sx = t.clientX; sy = t.clientY; startVal = el.value; mode = null;
+  }, { passive:true });
+  el.addEventListener('touchmove', e => {
+    if (mode) return;
+    const t = e.touches[0];
+    const dx = Math.abs(t.clientX - sx), dy = Math.abs(t.clientY - sy);
+    if (dy > 8 && dy > dx) {
+      mode = 'scroll';
+      el.value = startVal;
+      el.dispatchEvent(new Event('input', { bubbles:true }));
+    } else if (dx > 6) { mode = 'slide'; }
+  }, { passive:true });
+  const end = () => { mode = null; };
+  el.addEventListener('touchend', end, { passive:true });
+  el.addEventListener('touchcancel', end, { passive:true });
+  el.addEventListener('input', e => {
+    if (mode === 'scroll' && e.isTrusted) { e.stopImmediatePropagation(); el.value = startVal; }
+  }, true);
+});
+
+/* =========================================================
+   PRESET
+   ========================================================= */
+function setupPalette(selId, team){
+  const sel = $(selId);
+  Object.keys(CLUBS).forEach(n => {
+    const o = document.createElement('option'); o.value = n; o.textContent = n; sel.appendChild(o);
+  });
+  sel.addEventListener('change', () => {
+    const c = CLUBS[sel.value];
+    if (c) { S[team].p1 = c[0]; S[team].p2 = c[1]; syncInputs(); }
+  });
+  document.querySelectorAll(`[data-path="${team}.p1"],[data-path="${team}.p2"]`).forEach(e => {
+    e.addEventListener('input', () => { sel.value = 'Kustom'; });
+  });
+}
+function refreshPalSelects(){
+  [['homePal','home'], ['awayPal','away']].forEach(([id, team]) => {
+    const name = Object.keys(CLUBS).find(n => CLUBS[n] && CLUBS[n][0].toLowerCase() === S[team].p1.toLowerCase() && CLUBS[n][1].toLowerCase() === S[team].p2.toLowerCase());
+    $(id).value = name || 'Kustom';
+  });
+}
+function applyPreset(p){
+  S.bar = p.bar; S.barText = p.barText;
+  S.accent = p.accent; S.accentText = p.accentText;
+  S.club.bg = p.club;
+  S.home.p1 = p.home[0]; S.home.p2 = p.home[1];
+  S.away.p1 = p.away[0]; S.away.p2 = p.away[1];
+  refreshPalSelects();
+  syncInputs();
+}
+$('presetVideo').addEventListener('click', () => applyPreset(PRESET_VIDEO));
+setupPalette('homePal', 'home');
+setupPalette('awayPal', 'away');
+refreshPalSelects();
+
+/* =========================================================
+   FILE, FONT, PASTE
+   ========================================================= */
+$('fontFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const face = new FontFace('CustomFont', await f.arrayBuffer());
+    await face.load();
+    document.fonts.add(face);
+    S.font = 'CustomFont';
+  } catch (err) { alert('Font tidak bisa dibaca. Pakai file .ttf, .otf, atau .woff.'); }
+});
+$('cardFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  await loadInto('card', f);
+  e.target.value = '';
+});
+$('clubFile').addEventListener('change', async e => {
+  const f = e.target.files[0];
+  await loadInto('club', f);
+  e.target.value = '';
+});
+document.addEventListener('paste', e => {
+  const files = e.clipboardData && e.clipboardData.files;
+  if (files && files.length && files[0].type.startsWith('image/')) {
+    e.preventDefault();
+    loadInto('card', files[0]);
+  }
+});
+$('bgSel').addEventListener('change', e => { $('viewWrap').className = e.target.value; });
+$('resSel').addEventListener('change', e => { if (!exporting) applyResolution(parseInt(e.target.value)); });
+
+/* =========================================================
+   TOMBOL
+   ========================================================= */
+$('btnSet').addEventListener('click', () => {
+  const s = parseTime($('startIn').value);
+  if (s !== null) { startSec = s; clk.sec = s; }
+  clk.end = parseTime($('endIn').value);
+  goalAt = parseTime($('goalAtIn').value);
+  resetAnim();
+  syncInputs();
+});
+$('btnPlay').addEventListener('click', () => clk.running ? pause() : play());
+$('btnPlus').addEventListener('click', () => { clk.sec++; });
+$('btnGoalNow').addEventListener('click', () => triggerGoal(false));
+$('btnGoalScore').addEventListener('click', () => triggerGoal(true));
+$('btnHideGoal').addEventListener('click', hideGoal);
+$('btnRec').addEventListener('click', startRecord);
+$('btnStopRec').addEventListener('click', stopRecord);
+
+/* =========================================================
+   PRESET XML ALIGHT MOTION (mengikuti struktur ekspor AM 5.0.273)
+   ========================================================= */
+function amSimplify(pts, eps){
+  // pts: [t, x, y] terurut waktu. Buang titik yang bisa diganti interpolasi linear.
+  const keep = new Array(pts.length).fill(false);
+  keep[0] = keep[pts.length - 1] = true;
+  const stack = [[0, pts.length - 1]];
+  while (stack.length) {
+    const [i, j] = stack.pop();
+    let worst = -1, wi = -1;
+    for (let k = i + 1; k < j; k++) {
+      const u = (pts[k][0] - pts[i][0]) / ((pts[j][0] - pts[i][0]) || 1);
+      const ex = pts[i][1] + (pts[j][1] - pts[i][1]) * u, ey = pts[i][2] + (pts[j][2] - pts[i][2]) * u;
+      const d = Math.hypot(pts[k][1] - ex, pts[k][2] - ey);
+      if (d > worst) { worst = d; wi = k; }
+    }
+    if (worst > eps) { keep[wi] = true; stack.push([i, wi], [wi, j]); }
+  }
+  return pts.filter((_, i) => keep[i]);
+}
+function buildAmXml(){
+  const a = anTrackCfg, K = 1080 / 720;           // kanvas logis 720 -> proyek 1080
+  const G1 = 1.972635, G2 = 2.018804;             // skala grup sesuai preset contoh
+  const hex2 = v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0');
+  const argb = (c, alpha) => '#' + hex2(alpha * 255) + c.replace('#', '').toLowerCase();
+  const sc = (rPx, G) => (Math.max(0.5, rPx) * K / (100 * G)).toFixed(6);
+  const f6 = n => (+n).toFixed(6);
+
+  const total = Math.max(200, Math.round(anTrackMs));
+  const r = a.r, ri = Math.max(0, r - a.ring);
+  const ringA = a.ringA / 100, baseA = a.baseA / 100;
+  // dua lingkaran penuh bertumpuk: bagian tengah harus berakhir di baseA
+  const bA = baseA <= ringA ? 0 : 1 - (1 - baseA) / (1 - ringA);
+
+  // gradien knob: warna kLight/kDark dipetakan ke rentang gradien contoh (t 0.457 sampai 0.828)
+  const t0 = 0.457, t1 = 0.828;
+  const ch = (c, i) => parseInt(c.replace('#', '').substr(i * 2, 2), 16);
+  const gcol = (isEnd) => '#ff' + [0, 1, 2].map(i => {
+    const d = ch(a.kDark, i), l = ch(a.kLight, i), s = (l - d) / (t1 - t0), c0 = d - t0 * s;
+    return hex2(isEnd ? c0 + s : c0);
+  }).join('');
+
+  // lintasan: milidetik -> posisi proyek, disederhanakan
+  const base = [a.x * K, a.y * K];
+  const pts = amSimplify(anTrack.filter(p => p[0] <= anTrackMs + 1), 0.4 / K);
+  const kfs = pts.map(p => {
+    const t = Math.min(1, Math.max(0, p[0] / total));
+    return `        <kf t="${t.toFixed(6)}" v="${f6(base[0] + p[1] * K)},${f6(base[1] + p[2] * K)},0.000000" />`;
+  }).join('\r\n');
+
+  const now = Date.now(), id = i => String(now + i);
+  const inner = (shapes) => `<scene title="" width="1920" height="1080" exportWidth="1920" exportHeight="1080" precompose="dynamicResolution" bgcolor="#00000000" totalTime="2015" fps="60" modifiedTime="0" amver="1028425" ffver="106" am="com.alightcreative.motion/5.0.273.1028425" amplatform="android" retime="off" retimeAdaptFPS="false">\r\n${shapes}\r\n    </scene>`;
+  const circle = (i, label, scale, fillType, extra) => `      <shape id="${id(i)}" label="${label}" startTime="0" endTime="2015" fillType="${fillType}" mediaFillMode="fill" s=".circle">
+        <transform>
+          <location value="669.750000,787.500000,0.000000" />
+          <scale value="${scale},${scale}" />
+        </transform>${extra}
+        <property name="size" type="vec2" value="100.000000,100.000000" />
+      </shape>`;
+  const GRAD = `<gradient type="linear" startColor="${gcol(false)}" endColor="${gcol(true)}" start="1.150620,2.615066" end="0.009533,-0.630701" />`;
+  const outTime = -2147483648 + Math.max(0, total - 2016);
+  const group = (i, label, loc, G, scene) => `  <embedScene id="${id(i)}" label="${label}" startTime="0" endTime="${total}" fillType="intrinsic" outTime="${outTime}" mediaFillMode="fill">
+    <transform>
+${loc}
+      <pivot value="-290.250000,247.500000" />
+      <scale value="${G.toFixed(6)},${G.toFixed(6)}" />
+    </transform>
+    <fillColor value="#ff000000" />
+    ${scene}
+  </embedScene>`;
+
+  const ringScene = inner(
+    circle(10, 'Lingkaran 1', sc(r, G1), 'color', `\r\n        <fillColor value="${argb(a.ringC, ringA)}" />`) + '\r\n' +
+    circle(11, 'Lingkaran 1 Copy', sc(ri, G1), 'color', `\r\n        <fillColor value="${argb(a.baseC, bA)}" />`));
+  const knobScene = inner(
+    circle(12, 'Lingkaran 1 Copy 2', sc(a.k, G2), 'gradient', `\r\n        ${GRAD}`) + '\r\n' +
+    circle(13, 'Lingkaran 1 Copy 3', sc(a.k * 0.68, G2), 'color',
+      `\r\n        <fillColor value="${argb(a.kTop, 1)}" />\r\n        ${GRAD}\r\n        <shadow direction="outside">\r\n          <opacity value="0.000000" />\r\n          <size value="6.000000" />\r\n          <offset value="0.000000,0.000000" />\r\n        </shadow>`));
+
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  const bg = anTrackBg === 'transparent' ? '#00000000' : '#ff' + anTrackBg.replace('#', '');
+  return `<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Alight Motion (http://alightmotion.com)
+Exported: ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}
+5.0.273.1028425 (1028425)
+Dibuat oleh eFootball Scoreboard (analog), format mengikuti ekspor Alight Motion
+-->\r
+<scene title="Analog eFootball" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="${bg}" totalTime="${total}" fps="${anTrackFps}" modifiedTime="${now}" amver="1028425" ffver="106" am="com.alightcreative.motion/5.0.273.1028425" amplatform="android" retime="freeze" retimeAdaptFPS="false">\r
+` + group(1, 'Group 1', `      <location value="${f6(base[0])},${f6(base[1])},0.000000" />`, G1, ringScene) + '\r\n' +
+  group(2, 'Group 2', `      <location>\r\n${kfs}\r\n      </location>`, G2, knobScene) + '\r\n</scene>\n';
+}
+
+/* =========================================================
+   PRESET XML SCOREBOARD ALIGHT MOTION
+   Susunan layer, posisi, dan animasi mengikuti contoh XML buatan manual (Proyek_Baru_25_c7081c.xml).
+   Yang berubah dari pengaturan HTML: warna, singkatan tim, skor, nama pemain, waktu gol, dan rentang jam.
+   ========================================================= */
+function buildAmScoreboardXml(o){
+  const f6 = n => (+n).toFixed(6), R = '\r\n';
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const col = c => '#ff' + String(c).replace('#', '').toLowerCase();
+  let nid = o.now; const id = () => String(++nid);
+  const total = o.total, tG = o.tG, O = tG + o.dur * 1000;
+  // waktu pada contoh (ms) -> waktu pada klip
+  const mapT = T => T <= 4708 ? T - 3458 + tG : T >= 9458 ? T - 9875 + O : (tG + 1250) + (T - 4708) / (9458 - 4708) * ((O - 417) - (tG + 1250));
+  const rd = Math.round;
+  const kfs = (tag, list, start, end, ind) => {
+    const D = end - start;
+    const items = list.map(k => ({ t: (mapT(k.T) - start) / D, v: k.v, e: k.e })).sort((a, b) => a.t - b.t);
+    return `${ind}<${tag}>${R}` + items.map(k => `${ind}  <kf t="${k.t.toFixed(6)}" v="${k.v}"${k.e ? ` e="${k.e}"` : ''} />`).join(R) + `${R}${ind}</${tag}>`;
+  };
+  const rect = (label, x, y, w, h, color, opt = {}) => `  <shape id="${id()}" label="${esc(label)}" startTime="0" endTime="${total}" fillType="color"${opt.blend ? ` blending="${opt.blend}"` : ''} mediaFillMode="fill" s=".rect">${R}    <transform>${R}      <location value="${f6(x)},${f6(y)},0.000000" />${opt.scale ? `${R}      <scale value="${f6(opt.scale)},${f6(opt.scale)}" />` : ''}${R}    </transform>${R}    <fillColor value="${col(color)}" />${R}    <property name="size" type="vec2" value="${f6(w)},${f6(h)}" />${R}  </shape>`;
+  const text = (label, str, x, y, color, font, start, end, ind = '  ', scale) => `${ind}<text id="${id()}" label="${esc(label)}" startTime="${rd(start)}" endTime="${rd(end)}" fillType="color" mediaFillMode="fill" size="18.000000" font="imported?name=${font}" wrapWidth="512" align="center">${R}${ind}  <transform>${R}${ind}    <location value="${f6(x)},${f6(y)},0.000000" />${scale ? `${R}${ind}    <scale value="${f6(scale)},${f6(scale)}" />` : ''}${R}${ind}  </transform>${R}${ind}  <fillColor value="${col(color)}" />${R}${ind}  <content>${esc(str)}</content>${R}${ind}</text>`;
+  const BOLD = 'eFootballSans-Bold.ttf', STENCIL = 'eFootballStencil-Regular.ttf';
+  const inner = (tt, body) => `<scene title="" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#00000000" totalTime="${rd(tt)}" fps="${o.fps}" modifiedTime="0" amver="1028425" ffver="106" am="com.alightcreative.motion/5.0.273.1028425" amplatform="android" retime="off" retimeAdaptFPS="false">${R}${body}${R}    </scene>`;
+  const innerRect = (label, x, y, w, h, color, opt = {}, tt) => `      <shape id="${id()}" label="${esc(label)}" startTime="0" endTime="${rd(tt)}" fillType="color"${opt.blend ? ` blending="${opt.blend}"` : ''} mediaFillMode="fill" s=".rect">${R}        <transform>${R}          <location value="${f6(x)},${f6(y)},0.000000" />${opt.scale ? `${R}          <scale value="${f6(opt.scale)},${f6(opt.scale)}" />` : ''}${R}        </transform>${R}        <fillColor value="${col(color)}" />${R}        <property name="size" type="vec2" value="${f6(w)},${f6(h)}" />${R}      </shape>`;
+  const group = (label, start, end, locXml, pivot, scn) => `  <embedScene id="${id()}" label="${esc(label)}" startTime="${rd(start)}" endTime="${rd(end)}" fillType="intrinsic"${end - start > scn.tt ? ` outTime="${rd(end - start)}"` : ''} mediaFillMode="fill">${R}    <transform>${R}${locXml}${R}      <pivot value="${pivot}" />${scn.scale ? `${R}      <scale value="${f6(scn.scale)},${f6(scn.scale)}" />` : ''}${R}    </transform>${R}    <fillColor value="#ff000000" />${R}    ${scn.xml}${R}  </embedScene>`;
+  const goalIn = (label, start, end, pivot, locKfs, tt, body) => group(label, start, end, kfs('location', locKfs, start, end, '      '), pivot, { tt, xml: inner(tt, body) });
+
+  const out = [];
+  // 1. foto kartu pemain (placeholder abu-abu: isi dengan foto lewat Fill > Gambar di Alight Motion)
+  const pS = rd(mapT(4000)), pE = rd(mapT(9915)), pD = pE - pS;
+  const pk = (list) => list.map(k => ({ t: (mapT(k.T) - pS) / pD, v: k.v, e: k.e })).sort((a, b) => a.t - b.t);
+  out.push(`  <shape id="${id()}" label="Foto Pemain" startTime="${pS}" endTime="${pE}" fillType="color" mediaFillMode="fill" s=".rect">${R}    <transform>${R}      <location>${R}` +
+    pk([{ T: 4041, v: '237.231506,171.000000,0.000000' }, { T: 9875, v: '235.264816,113.970703,0.000000', e: 'cubicBezier 1.0 1.0 1.0 1.0' }, { T: 4708, v: '233.211761,648.500000,0.000000', e: 'cubicBezier 0.0 1.0 1.0 1.0' }, { T: 9458, v: '233.211761,648.500000,0.000000' }])
+      .map(k => `        <kf t="${k.t.toFixed(6)}" v="${k.v}"${k.e ? ` e="${k.e}"` : ''} />`).join(R) +
+    `${R}      </location>${R}      <scale value="0.428704,0.428704" />${R}    </transform>${R}    <fillColor value="#ff555555" />${R}    <shadow direction="outside">${R}      <color value="${col(o.accent)}" />${R}      <opacity>${R}` +
+    pk([{ T: 4041, v: '0.000000' }, { T: 4708, v: '1.000000' }, { T: 5541, v: '0.000000' }, { T: 6375, v: '1.000000' }, { T: 7208, v: '0.000000' }, { T: 8041, v: '1.000000' }, { T: 8708, v: '0.000000' }, { T: 9458, v: '1.000000' }, { T: 9875, v: '0.000000' }])
+      .map(k => `        <kf t="${k.t.toFixed(6)}" v="${k.v}" />`).join(R) +
+    `${R}      </opacity>${R}      <size value="55.000000" />${R}      <offset value="0.000000,0.000000" />${R}    </shadow>${R}    <property name="size" type="vec2" value="382.000000,540.000000" />${R}  </shape>`);
+
+  // 2. kotak klub
+  const cS = pS, cE = pE;
+  out.push(goalIn('Group 1', cS, cE, '192.000000,-218.000000', [
+    { T: 4041, v: '540.000000,540.000000,0.000000' }, { T: 4375, v: '699.000000,540.000000,0.000000', e: 'cubicBezier 0.0 1.0 1.0 1.0' },
+    { T: 9458, v: '699.000000,540.000000,0.000000' }, { T: 9875, v: '519.500000,540.000000,0.000000', e: 'cubicBezier 0.0 1.0 1.0 1.0' }], 2082,
+    innerRect('Background Club', 732, 322, 100, 100, o.club, { scale: 0.795 }, 2082) + R + innerRect('Background Club Copy', 732, 322, 100, 100, o.club, { scale: 0.795 }, 2082)));
+
+  // 3. Today's Goal dan By, 4. Nama Pemain
+  const bannerKf = (down, up, e1, e2) => [{ T: 3458, v: '540.000000,540.000000,0.000000' }, { T: 4041, v: `540.000000,${down},0.000000`, e: e1 }, { T: 9875, v: `540.000000,${down},0.000000` }, { T: 10541, v: `${up}`, e: e2 }];
+  out.push(goalIn('Todays Goal dan By', 0, total, '-88.000000,-333.500000', bannerKf('696.000000', '539.500000,521.500000,0.000000', 'cubicBezier 0.0 1.0 0.0 1.0', 'cubicBezier 0.7589958 0.0 1.0 1.0'), 4416,
+    innerRect('Background Todays goal', 441.5, 206.5, 370, 40, o.bar, {}, 4415) + R +
+    text("Today's Goal", `Today's Goal : ${o.count} `, 266, 201, o.accent, BOLD, 0, 4416, '      ', 0.837891) + R +
+    text('By', `By : ${o.by}`, 638, 201, o.accent, BOLD, 0, 4416, '      ', 0.837891)));
+  out.push(goalIn('Nama Pemain', 0, total, '-120.750000,-335.500000', bannerKf('618.000000', '540.000000,539.000000,0.000000', 'cubicBezier 0.3261866 0.8038461 1.0 1.0', 'cubicBezier 0.46757323 1.0 1.0 1.0'), 4416,
+    innerRect('Background Nama Pemain', 441.5, 204.5, 370, 40, o.accent, {}, 4415) + R +
+    text('Nama Pemain', `${o.num} ${o.name}`, 241.5, 201, o.accentText, BOLD, 0, 4416, '      ', 0.837891)));
+
+  // papan skor
+  out.push(rect('Background Scoreboard', 441.5, 204, 370, 40, o.bar));
+  out.push(rect('Background Score', 320.476563, 204.5, 71, 35, o.accent, { scale: 1.077465 }));
+  out.push(rect('Background Time', 648.976563, 204.5, 71, 35, o.accent, { scale: 1.077465 }));
+  const palette = (label, x, c1, c2) => group(label, 0, total, `      <location value="${f6(x)},204.000000,0.000000" />`, '0.000000,0.000000'.replace(/.*/, '0.000000,0.000000'), { tt: 2082, scale: 0.129380, xml: inner(2082,
+    innerRect('Persegi panjang 1', 540, 540, 30.8125, 289.84375, c1, {}, 2082) + R + innerRect('Persegi panjang 1 Copy', 540, 828.5, 30.8125, 289.84375, c2, {}, 2082) + R + innerRect('Persegi panjang 1 Copy 2', 540, 540, 30.8125, 289.84375, '#000000', { blend: 'mask' }, 2082)) });
+  // grup palet tidak punya pivot di contoh; buang baris pivot
+  const noPivot = x => x.replace(/\r\n      <pivot value="[^"]*" \/>/, '');
+  out.push(noPivot(palette('Home Palette', 77.453209, o.home.p1, o.home.p2)));
+  out.push(noPivot(palette('Away Palette', 564.953247, o.away.p1, o.away.p2)));
+  out.push(text('HOME', o.home.abbr, 164.5, 201.5, o.barText, STENCIL, 0, total));
+  out.push(text('AWAY', o.away.abbr, 482, 201.5, o.barText, STENCIL, 0, total));
+  out.push(rect('Pembatas score', 320.476563, 204, 25, 289.84375, o.bar, { scale: 0.132830 }));
+  // skor: tim yang mencetak gol berganti layer saat gol
+  const tS = rd(mapT(3499));
+  const hs = o.team === 'home', as = o.team === 'away';
+  out.push(text('Home Score', o.home.score, 280.466675, 203, o.accentText, BOLD, 0, hs ? tS : total));
+  out.push(text('Away Score', o.away.score, 361.966675, 202.711273, o.accentText, BOLD, 0, as ? tS : total));
+  if (hs) out.push(text('Home Score berubah', o.homeAfter, 280.466675, 203, o.accentText, BOLD, tS + 1, total));
+  if (as) out.push(text('Away Score berubah', o.awayAfter, 361.966675, 202.711273, o.accentText, BOLD, tS + 1, total));
+  // jam: satu teks per detik
+  const clk = [];
+  for (let i = 0; i * 1000 < total; i++) {
+    const st = i * 1000, en = Math.min(total, st + 999);
+    clk.push(text('Waktu', o.fmt(o.start + i), 648, 201.5, o.accentText, BOLD, st, en, '      '));
+  }
+  out.push(group('Waktu', 0, total, '      <location value="540.000000,540.000000,0.000000" />', '108.000000,-338.500000', { tt: total, xml: inner(total, clk.join(R)) }));
+  out.push(rect('Penutup Agar Card ga Keliatan', 444, 57, 1521, 107, '#000064', { blend: 'exclude' }));
+
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  return `<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Alight Motion (http://alightmotion.com)
+Exported: ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}
+5.0.273.1028425 (1028425)
+Dibuat oleh eFootball Scoreboard, susunan layer mengikuti contoh XML manual
+-->\r
+<scene title="Scoreboard eFootball" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#00000000" totalTime="${total}" fps="${o.fps}" modifiedTime="${o.now}" amver="1028425" ffver="106" am="com.alightcreative.motion/5.0.273.1028425" amplatform="android" retime="freeze" retimeAdaptFPS="false">\r
+` + out.join(R) + `${R}</scene>\n`;
+}
+function amScoreboardOpts(st, en, ga){
+  const g = S.goal, add = (g.autoScore ? 1 : 0);
+  return {
+    now: Date.now(), fps: parseInt($('fpsSel').value) || 30,
+    total: (en - st) * 1000 + 582, tG: (ga - st) * 1000, dur: Math.max(2, +g.dur || 6),
+    start: st, fmt,
+    bar: S.bar, barText: S.barText, accent: S.accent, accentText: S.accentText, club: S.club.bg,
+    home: S.home, away: S.away, team: g.team, num: g.num, name: g.name, by: g.by,
+    count: (parseInt(g.count) || 0) + 1,
+    homeAfter: (parseInt(S.home.score) || 0) + (g.team === 'home' ? add : 0),
+    awayAfter: (parseInt(S.away.score) || 0) + (g.team === 'away' ? add : 0)
+  };
+}
+$('btnAmSb').addEventListener('click', () => {
+  // baca langsung dari kolom, jadi tidak perlu menekan tombol Atur dulu
+  const st = parseTime($('startIn').value), en = parseTime($('endIn').value), ga = parseTime($('goalAtIn').value);
+  if (st === null || en === null || en <= st) { alert('Isi "Mulai" dan "Berhenti di" dengan format mm:ss, dan Berhenti di harus lebih besar dari Mulai.'); return; }
+  if (ga === null || ga < st || ga >= en) { alert(`Waktu gol (${$('goalAtIn').value || 'kosong'}) harus berada di antara ${$('startIn').value} dan ${$('endIn').value}. Ubah kolom "Gol pada".`); return; }
+  const n = en - st + 1;
+  if (n > 300 && !confirm(`Jam akan dibuat dari ${n} lapisan teks (satu per detik) dan bisa berat di Alight Motion. Lanjut?`)) return;
+  const blob = new Blob([buildAmScoreboardXml(amScoreboardOpts(st, en, ga))], { type: 'text/xml' });
+  const el = document.createElement('a');
+  el.href = URL.createObjectURL(blob); el.download = 'efootball_scoreboard_preset.xml';
+  document.body.appendChild(el); el.click(); el.remove();
+  setTimeout(() => URL.revokeObjectURL(el.href), 5000);
+});
+$('btnAmXml').addEventListener('click', () => {
+  if (!anTrackCfg || anTrack.length < 2) { alert('Rekam gerakan analog dulu.'); return; }
+  const blob = new Blob([buildAmXml()], { type: 'text/xml' });
+  const el = document.createElement('a');
+  el.href = URL.createObjectURL(blob); el.download = 'efootball_analog_preset.xml';
+  document.body.appendChild(el); el.click(); el.remove();
+  setTimeout(() => URL.revokeObjectURL(el.href), 5000);
+});
+
+
+$('btnExport').addEventListener('click', () => {
+  const data = { settings: S, startSec, endSec: clk.end, goalAt, exportBg: $('exportBg').value, res: $('resSel').value, fps: $('fpsSel').value };
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type:'application/json' }));
+  a.download = 'efootball_scoreboard_settings.json';
+  document.body.appendChild(a); a.click(); a.remove();
+});
+$('btnImport').addEventListener('click', () => $('importFile').click());
+$('importFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (d.settings) {
+      for (const k of Object.keys(d.settings)) {
+        if (typeof d.settings[k] === 'object' && d.settings[k] !== null && S[k]) Object.assign(S[k], d.settings[k]);
+        else S[k] = d.settings[k];
+      }
+    }
+    if (d.startSec !== undefined) { startSec = d.startSec; clk.sec = d.startSec; }
+    if (d.endSec !== undefined) clk.end = d.endSec;
+    if (d.goalAt !== undefined) goalAt = d.goalAt;
+    if (d.exportBg) $('exportBg').value = d.exportBg;
+    if (d.fps) $('fpsSel').value = d.fps;
+    if (d.res) { $('resSel').value = d.res; applyResolution(parseInt(d.res)); }
+    syncInputs();
+  } catch (err) { alert('File pengaturan tidak valid.'); }
+  e.target.value = '';
+});
+
+/* =========================================================
+   UKURAN PREVIEW
+   ========================================================= */
+function fitCanvas(){
+  const wrap = $('viewWrap');
+  const size = Math.max(160, Math.min(wrap.clientWidth, wrap.clientHeight) - 16);
+  cv.style.width = size + 'px';
+  cv.style.height = size + 'px';
+  cv.style.left = (wrap.clientWidth - size)/2 + 'px';
+  cv.style.top = (wrap.clientHeight - size)/2 + 'px';
+}
+window.addEventListener('resize', fitCanvas);
+
+/* INIT */
+applyResolution(parseInt($('resSel').value));
+syncInputs();
+fitCanvas();
+requestAnimationFrame(loop);
+</script>
+<script>
+/* ===== TAMBAHAN v9: tempel tepat sebelum </body> ===== */
+(() => {
+/* Awal pertandingan: 00:00, skor 0-0 (durasi dan waktu gol sama seperti sebelumnya) */
+S.home.score = S.away.score = S.goal.count = 0;
+Object.assign(SCORE_DEFAULT, { home:0, away:0, count:0 });
+startSec = 0; clk.sec = 0; clk.end = 189; goalAt = 105;
+$('startIn').value = '00:00'; $('endIn').value = '03:09'; $('goalAtIn').value = '01:45';
+document.querySelector('[data-path="goal.count"]').min = 0;
+
+/* State baru */
+const FONTS = {};
+S.icon = { s:36, x:0, y:0 };
+LAYOUT_DEFAULT.icon = { ...S.icon };
+TEXT_ITEMS.forEach(([k]) => { S.txt[k+'S'] = TXT_DEFAULT[k+'S'] = 100; });
+
+/* Font dan ukuran per teks */
+let key = null, queue = [], iconImg = null;
+const baseText = drawText, baseFont = fontStr, baseBoard = drawBoard, baseGoal = drawGoal, baseWm = drawWatermark, baseLogo = drawLogo;
+let mode = '';
+fontStr = size => FONTS[key] ? `bold ${size}px "${FONTS[key]}", "${S.font}", Arial, sans-serif` : baseFont(size);
+drawText = (text, x, y, size, color, align, maxW) => {
+  if (mode === 'board') key = queue.shift();
+  else if (mode === 'goal') key = text.startsWith("Today's Goal") ? 'today' : text.startsWith('By : ') ? 'by' : 'name';
+  else key = 'wm';
+  if (key === 'today') text = text.replace(/: 0$/, ': 1');
+  const sc = (S.txt[key+'S'] || 100) / 100;
+  baseText(text, x, y, size * sc, color, align, maxW ? maxW * Math.max(1, sc) : null);
+};
+drawBoard = () => { mode = 'board'; queue = ['hAbbr','aAbbr','hScore','aScore','time']; baseBoard(); };
+drawGoal = () => { mode = 'goal'; baseGoal(); };
+drawWatermark = () => { mode = 'wm'; baseWm(); };
+
+/* Logo di kanan timer */
+drawLogo = (cx, cy, r, color) => {
+  const k = S.board.s, x = cx + S.icon.x * k, y = cy + S.icon.y * k, size = S.icon.s * k;
+  if (!iconImg) return baseLogo(x, y, size/2, color);
+  const fit = size / Math.max(iconImg.w, iconImg.h), w = iconImg.w * fit, h = iconImg.h * fit;
+  ctx.drawImage(iconImg.canvas, x - w/2, y - h/2, w, h);
+};
+
+/* ===== Panel ===== */
+const make = (tag, html, cls) => { const e = document.createElement(tag); e.innerHTML = html; if (cls) e.className = cls; return e; };
+function slider(path, label, min, max){
+  const box = make('div', `<label>${label} <span class="val" data-show="${path}"></span></label><input type="range" min="${min}" max="${max}" step="1" data-path="${path}">`);
+  const input = box.querySelector('input');
+  input.addEventListener('input', () => { setPath(S, path, +input.value); syncInputs(); });
+  return box;
+}
+function fontPicker(k){
+  const box = make('div', '<label>Font khusus teks ini</label><input type="file" accept=".ttf,.otf,.woff,.woff2"><div class="info"></div><button class="alt">Pakai font utama</button>');
+  const file = box.querySelector('input'), info = box.querySelector('.info');
+  file.onchange = async () => {
+    const f = file.files[0]; if (!f) return;
+    try {
+      const name = `F_${k}_${Date.now()}`;
+      const face = new FontFace(name, await f.arrayBuffer());
+      await face.load(); document.fonts.add(face);
+      FONTS[k] = name; info.textContent = 'Font: ' + f.name;
+    } catch (e) { info.textContent = 'Font tidak bisa dibaca.'; }
+  };
+  box.querySelector('button').onclick = () => { delete FONTS[k]; file.value = ''; info.textContent = ''; };
+  return box;
+}
+
+const texts = {};
+[...$('textPos').children].forEach((d, i) => {
+  const [k, label] = TEXT_ITEMS[i];
+  d.querySelector('summary').textContent = 'Teks: ' + label;
+  d.append(slider(`txt.${k}S`, 'Ukuran (%)', 40, 220), fontPicker(k));
+  texts[k] = d;
+});
+
+const icon = make('div', '<h3>Logo Timer (kanan countdown)</h3><label>File logo (PNG transparan paling pas)</label><input type="file" accept="image/*"><div class="info"></div><button class="alt">Pakai logo bawaan</button>');
+const iconFile = icon.querySelector('input'), iconInfo = icon.querySelector('.info');
+iconFile.onchange = async () => {
+  if (!iconFile.files[0]) return;
+  try { iconImg = await prepareImage(iconFile.files[0], 400); iconInfo.textContent = 'Logo terpasang'; }
+  catch (e) { iconInfo.textContent = 'Gagal membaca gambar.'; }
+};
+icon.querySelector('button').onclick = () => { iconImg = null; iconFile.value = ''; iconInfo.textContent = ''; };
+icon.append(slider('icon.s','Ukuran',10,100), slider('icon.x','Geser X',-60,60), slider('icon.y','Geser Y',-60,60));
+
+/* Rapikan panel jadi kelompok yang bisa dibuka-tutup */
+const panel = $('panel'), sec = {};
+let cur = null;
+[...panel.children].forEach(el => {
+  if (el.tagName === 'H3') cur = sec[el.textContent.trim()] = [el];
+  else if (cur) cur.push(el);
+});
+(sec['Posisi Teks'] || []).forEach(e => e.remove());
+sec['Logo Timer'] = [icon];
+sec['Teks WM'] = [fontPicker('wm')];
+const pick = (...ks) => ks.map(k => texts[k]);
+const group = (title, names, extra = {}) => {
+  const d = make('details', `<summary style="cursor:pointer;padding:9px 0;font-weight:bold;color:#ffd400">${title}</summary>`);
+  d.style.cssText = 'border:1px solid #383838;border-radius:6px;padding:0 9px 6px;margin-top:8px';
+  names.forEach(n => d.append(...(sec[n] || []), ...(extra[n] || [])));
+  panel.append(d);
+  return d;
+};
+group('Tim Home & Away', ['Tim Home','Tim Away'], { 'Tim Home': pick('hAbbr','hScore'), 'Tim Away': pick('aAbbr','aScore') }).open = true;
+group('Waktu & Logo Timer', ['Waktu','Logo Timer'], { 'Waktu': pick('time') });
+group('Gol', ['Event Gol','Banner Gol'], { 'Event Gol': pick('name','today','by') });
+group('Foto, Kartu & Logo Klub', ['Foto','Kartu Pemain','Logo Klub']);
+group('Tampilan Scoreboard', ['Scoreboard','Warna Umum','Preset Warna','Font']);
+group('Watermark', ['Watermark','Teks WM']);
+group('Ekspor & Simpan', ['Ekspor Video','Simpan & Muat','Latar Preview']);
+group('Analog', ['Gerakan Analog','Tampilan Analog']);
+syncInputs();
+})();
+</script>
+<script>
+/* ===== TAMBAHAN v10: animasi kotak klub + simpan otomatis ===== */
+(() => {
+/* Kotak klub: keluar dari kiri ke kanan, tinggi Y tetap */
+const goalBefore = drawGoal;
+drawGoal = () => {
+  const a = A.club;
+  A.club = 0; goalBefore(); A.club = a;
+  if (a <= 0) return;
+  const c = S.club, h = G.nameH + G.infoH, x = c.x - c.w * (1 - ease(a));
+  ctx.save();
+  ctx.beginPath(); ctx.rect(c.x, c.y, c.w, h); ctx.clip();
+  ctx.fillStyle = c.bg; ctx.fillRect(x, c.y, c.w, h);
+  if (clubPrep) {
+    const fit = Math.min(c.w / clubPrep.w, h / clubPrep.h) * c.logoScale;
+    const w = clubPrep.w * fit, lh = clubPrep.h * fit;
+    ctx.drawImage(clubPrep.canvas, x + (c.w - w)/2 + c.logoX, c.y + (h - lh)/2 + c.logoY, w, lh);
+  }
+  ctx.restore();
+};
+
+/* ===== Simpan otomatis ===== */
+const KEY = 'efb_settings', TIMES = ['startIn','endIn','goalAtIn'], SELECTS = ['resSel','fpsSel','exportBg','bgSel'];
+const status = document.createElement('div');
+status.className = 'info';
+const wipe = document.createElement('button');
+wipe.className = 'alt'; wipe.textContent = 'Hapus data tersimpan';
+$('panel').append(status, wipe);
+const fail = () => { status.textContent = 'Browser ini menolak penyimpanan. Pakai Ekspor pengaturan.'; };
+
+const dbReady = new Promise((res, rej) => {
+  const q = indexedDB.open('efb_files', 1);
+  q.onupgradeneeded = () => q.result.createObjectStore('f');
+  q.onsuccess = () => res(q.result);
+  q.onerror = () => rej(q.error);
+});
+async function files(mode, action){
+  const db = await dbReady;
+  return new Promise((res, rej) => {
+    const t = db.transaction('f', mode), q = action(t.objectStore('f'));
+    t.oncomplete = () => res(q.result);
+    t.onerror = t.onabort = () => rej(t.error);
+  });
+}
+const inputs = () => [...document.querySelectorAll('#panel input[type=file]')].filter(e => e.id !== 'importFile');
+const nameOf = el => el.id || el.closest('details.txtbox')?.querySelector('summary').textContent || (el.accept.startsWith('image') ? 'icon' : 'wmFont');
+const keep = (name, file) => files('readwrite', s => s.put(file, name)).catch(fail);
+
+/* Pengaturan: pulihkan dulu (skor dan waktu tetap mulai dari awal) */
+try {
+  const d = JSON.parse(localStorage.getItem(KEY));
+  if (d) {
+    for (const [k, v] of Object.entries(d.S)) {
+      if (v && typeof v === 'object' && S[k]) Object.assign(S[k], v); else S[k] = v;
+    }
+    TIMES.concat(SELECTS).forEach(id => { if (d.ui[id] !== undefined) $(id).value = d.ui[id]; });
+  }
+} catch (e) { fail(); }
+S.home.score = S.away.score = S.goal.count = 0;
+$('btnSet').click();
+applyResolution(+$('resSel').value);
+$('viewWrap').className = $('bgSel').value;
+refreshPalSelects(); syncInputs();
+
+let stopped = false;
+function save(){
+  if (stopped) return;
+  try {
+    const ui = Object.fromEntries(TIMES.concat(SELECTS).map(id => [id, $(id).value]));
+    localStorage.setItem(KEY, JSON.stringify({ S, ui }));
+  } catch (e) { fail(); }
+}
+setInterval(save, 1000);
+window.addEventListener('pagehide', save);
+
+/* Foto, logo, dan font */
+document.addEventListener('change', e => {
+  const el = e.target;
+  if (inputs().includes(el) && el.files[0]) keep(nameOf(el), el.files[0]);
+}, true);
+document.addEventListener('paste', e => {
+  const f = e.clipboardData?.files[0];
+  if (f && f.type.startsWith('image/')) keep('cardFile', f);
+});
+document.addEventListener('click', e => {
+  if (!['Pakai font utama','Pakai logo bawaan'].includes(e.target.textContent)) return;
+  const el = e.target.parentElement.querySelector('input[type=file]');
+  if (el) files('readwrite', s => s.delete(nameOf(el))).catch(fail);
+}, true);
+(async () => {
+  for (const el of inputs()) {
+    try {
+      const f = await files('readonly', s => s.get(nameOf(el)));
+      if (!f) continue;
+      const dt = new DataTransfer(); dt.items.add(f);
+      el.files = dt.files;
+      el.dispatchEvent(new Event('change'));
+    } catch (e) { fail(); }
+  }
+})();
+
+wipe.onclick = async () => {
+  if (wipe.textContent !== 'Yakin? Tekan sekali lagi') { wipe.textContent = 'Yakin? Tekan sekali lagi'; return; }
+  stopped = true;
+  try { localStorage.removeItem(KEY); await files('readwrite', s => s.clear()); } catch (e) {}
+  location.reload();
+};
+})();
+</script>
+<script>
+/* ===== TAMBAHAN v11: glow & kilau kartu ===== */
+(() => {
+S.fx = Object.assign({ on:true, color:'#ffd400', custom:'#00e5ff', glow:30, speed:1, shine:true, spark:true }, S.fx);
+const layer = document.createElement('canvas'), lx = layer.getContext('2d');
+const blank = makeCanvas(100, 142);
+blank.getContext('2d').fillStyle = '#1c3d9a';
+blank.getContext('2d').fillRect(0, 0, 100, 142);
+
+const cardBefore = drawCard;
+drawCard = () => {
+  const f = S.fx;
+  if (A.card <= 0 || !f.on) return cardBefore();
+  const t = performance.now() / 1000 * f.speed;
+  const color = f.color === 'rainbow' ? `hsl(${(t*90)%360},100%,60%)` : f.color === 'custom' ? f.custom : f.color;
+  const d = cardDims(), x = S.card.x;
+  const bottom = S.goal.y + G.nameH + G.infoH, from = bottom - d.h;
+  const y = from + (S.card.y - from) * ease(A.card);
+  const img = cardPrep ? cardPrep.canvas : blank;
+  const clip = () => { ctx.beginPath(); ctx.rect(0, bottom, W, H); ctx.clip(); };
+
+  // glow berdenyut mengikuti bentuk foto
+  ctx.save(); clip();
+  ctx.shadowColor = color;
+  ctx.shadowBlur = f.glow * (0.75 + 0.25 * Math.sin(t*4)) * R;
+  ctx.drawImage(img, x, y, d.w, d.h);
+  ctx.drawImage(img, x, y, d.w, d.h);
+  ctx.restore();
+  cardBefore();
+
+  ctx.save(); clip();
+  if (f.shine) {
+    layer.width = Math.ceil(d.w * R); layer.height = Math.ceil(d.h * R);
+    lx.drawImage(img, 0, 0, layer.width, layer.height);
+    lx.globalCompositeOperation = 'source-in';
+    const p = (t % 2.2) / 2.2 * 2.6 - 0.8, w = layer.width, h = layer.height;
+    const g = lx.createLinearGradient(w*p, 0, w*(p+0.6), h*0.3);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(0.5, 'rgba(255,255,255,0.65)');
+    g.addColorStop(1, 'rgba(255,255,255,0)');
+    lx.fillStyle = g; lx.fillRect(0, 0, w, h);
+    ctx.drawImage(layer, x, y, d.w, d.h);
+  }
+  if (f.spark) {
+    ctx.fillStyle = '#fff'; ctx.shadowColor = color; ctx.shadowBlur = 12 * R;
+    [[0,.18],[1,.08],[.96,.55],[.04,.72],[.75,0],[1.02,.9],[-.03,.42]].forEach(([px,py], i) => {
+      const s = 11 * Math.max(0, Math.sin(t*3 + i*1.9));
+      if (!s) return;
+      const cx = x + px*d.w, cy = y + py*d.h;
+      ctx.beginPath(); ctx.moveTo(cx, cy - s);
+      [[s,0],[0,s],[-s,0],[0,-s]].forEach(([ax,ay]) => ctx.quadraticCurveTo(cx, cy, cx+ax, cy+ay));
+      ctx.fill();
+    });
+  }
+  ctx.restore();
+};
+
+/* Panel */
+const colors = [['#ffd400','Emas'],['#00b7ff','Biru'],['#b44dff','Ungu'],['#ff2d55','Merah'],['#2dff88','Hijau'],['#ffffff','Putih'],['rainbow','Pelangi (berganti)'],['custom','Warna sendiri']];
+const box = document.createElement('div');
+const chk = (p, label) => `<label class="chk"><input type="checkbox" data-path="fx.${p}"> ${label}</label>`;
+const range = (p, label, min, max, step) => `<label>${label} <span class="val" data-show="fx.${p}"></span></label><input type="range" min="${min}" max="${max}" step="${step}" data-path="fx.${p}">`;
+box.innerHTML = '<h3>Efek Kartu</h3>' + chk('on','Aktifkan efek') +
+  '<label>Warna</label><select data-path="fx.color">' + colors.map(([v,n]) => `<option value="${v}">${n}</option>`).join('') + '</select>' +
+  '<label>Warna sendiri</label><input type="color" data-path="fx.custom">' +
+  range('glow','Kekuatan glow',0,60,1) + range('speed','Kecepatan',0.2,3,0.1) +
+  chk('shine','Kilau menyapu') + chk('spark','Bintang berkelip');
+box.querySelectorAll('[data-path]').forEach(el => el.addEventListener('input', () => {
+  setPath(S, el.dataset.path, el.type === 'checkbox' ? el.checked : el.type === 'range' ? +el.value : el.value);
+  syncInputs();
+}));
+document.querySelector('[data-path="card.y"]').closest('details').append(box);
+syncInputs();
+})();
+</script>
+<script>
+/* ===== v12: Material 3, tata letak desktop dan mobile =====
+   Semua logika lama tetap dipakai. Skrip ini hanya menata ulang panel
+   menjadi 5 halaman, menambah kontrol langsung, tema, dan pintasan. */
+(() => {
+const mk = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html !== undefined) e.innerHTML = html; return e; };
+const panel = $('panel');
+const ICON = {
+  play:  '<path d="M8 5v14l11-7z"/>',
+  pause: '<path d="M7 5h4v14H7zM13 5h4v14h-4z"/>',
+  sun:   '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+  moon:  '<path d="M20 14.5A8 8 0 019.5 4 8 8 0 1020 14.5z"/>',
+  less:  '<path d="M8 5l4 4 4-4M8 19l4-4 4 4"/>',
+  more:  '<path d="M8 9l4-4 4 4M8 15l4 4 4-4"/>',
+  flask: '<path d="M9 3h6M10 3v6l-5 9a2 2 0 002 3h10a2 2 0 002-3l-5-9V3"/>',
+  eyeoff:'<path d="M3 3l18 18M10.6 6.1A9.8 9.8 0 0112 6c5 0 8.5 4 9.5 6a14 14 0 01-2.7 3.5M6.7 7.7A14 14 0 002.5 12c1 2 4.5 6 9.5 6 1.5 0 2.8-.4 4-.9M9.9 9.9a3 3 0 004.2 4.2"/>'
+};
+
+/* ---------- 1. Susun panel jadi 5 halaman ---------- */
+const PAGES = [
+  { id:'tim',    title:'Tim dan waktu',      sub:'Nama, skor, warna jersey, dan jam pertandingan', groups:[0,1] },
+  { id:'gol',    title:'Gol',                sub:'Isi banner gol, atur waktu dan posisinya',        groups:[2] },
+  { id:'kartu',  title:'Kartu dan logo klub',sub:'Foto pemain, logo klub, dan efek kilau',          groups:[3] },
+  { id:'gaya',   title:'Gaya scoreboard',    sub:'Warna, font, posisi, dan watermark',              groups:[4,5] },
+  { id:'analog', title:'Analog',            sub:'Rekam gerakan stik analog, atur gerakan dan tampilan', groups:[7] },
+  { id:'ekspor', title:'Ekspor dan simpan',  sub:'Rekam video, simpan pengaturan, latar preview',   groups:[6] }
+];
+const dets = [...panel.querySelectorAll(':scope > details')];
+const hints = [...panel.querySelectorAll(':scope > .hint')];
+const tail = [...panel.querySelectorAll(':scope > .info, :scope > button')];
+const rowScore = mk('div', 'btnrow'), rowLayout = mk('div', 'btnrow');
+const resetRow = $('btnResetScore').parentElement;
+rowScore.append($('btnResetScore')); rowLayout.append($('btnResetLayout'));
+resetRow.remove();
+panel.querySelector(':scope > h2')?.remove();
+const introHint = hints[0], layoutHint = hints[1];
+
+function cardsFrom(nodes, host){
+  let card = null;
+  nodes.forEach(el => {
+    const startsH3 = el.tagName === 'H3';
+    const ownBlock = el.tagName === 'DIV' && el.firstElementChild && el.firstElementChild.tagName === 'H3';
+    if (startsH3) { card = mk('section', 'm3card'); host.append(card); card.append(el); }
+    else if (ownBlock) { el.classList.add('m3card'); host.append(el); card = el; }
+    else { if (!card) { card = mk('section', 'm3card'); host.append(card); } card.append(el); }
+  });
+}
+const pages = PAGES.map(p => {
+  const page = mk('section', 'page');
+  page.dataset.page = p.id;
+  page.append(mk('div', 'pagehead', `<h2>${p.title}</h2><p>${p.sub}</p>`));
+  p.groups.forEach(i => { if (dets[i]) cardsFrom([...dets[i].children].filter(e => e.tagName !== 'SUMMARY'), page); });
+  return page;
+});
+dets.forEach(d => d.remove());
+panel.append(...pages); // harus masuk dokumen dulu supaya $() bisa menemukan elemennya
+
+const topCard = (page, title, ...nodes) => {
+  const c = mk('section', 'm3card'); c.append(mk('h3', '', title), ...nodes);
+  page.querySelector('.pagehead').after(c);
+};
+topCard(pages[0], 'Skor', rowScore, mk('div', 'hint', 'Ubah skor dengan cepat lewat tombol − dan + di bawah preview.'));
+topCard(pages[3], 'Tata letak', rowLayout, layoutHint);
+introHint.className = 'note';
+pages[1].querySelector('.pagehead').after(mk('div', 'note', 'Tes tanpa gol menahan banner di preview sampai Anda menekan Sembunyikan, jadi aman untuk mengubah ukuran dan posisi teks.'));
+pages[2].querySelector('.pagehead').after(introHint);
+const anToggle = mk('button', 'alt', 'Aktifkan mode analog');
+topCard(pages[4], 'Mode analog', anToggle, mk('div', 'hint', 'Mode analog menggantikan preview scoreboard dengan stik analog. Tekan Mulai rekam, gerakkan analog di preview, lalu tekan Stop rekam. Resolusi, FPS, dan latar video memakai halaman Ekspor (pilih Hijau untuk chroma key atau Transparan). Setelah stop rekam, gerakan juga bisa diunduh sebagai preset XML Alight Motion di halaman Ekspor.'));
+
+const saveCard = $('btnExport').closest('.m3card');
+tail.forEach(e => { if (e.tagName === 'BUTTON') e.classList.add('danger'); saveCard.append(e); });
+$('btnPlay').style.display = 'none'; // sudah ada di kontrol langsung
+
+/* Kolom teks bergaya outlined: label naik ke garis atas */
+panel.querySelectorAll('label').forEach(l => {
+  const n = l.nextElementSibling;
+  if (!n || l.classList.contains('chk')) return;
+  if (!n.matches('input[type=text],input[type=number],input[type=color],select')) return;
+  const w = mk('div', 'tf' + (n.tagName === 'SELECT' ? ' sel' : ''));
+  l.replaceWith(w); w.append(l, n);
+});
+
+/* ---------- 2. Slider: isi warna sampai posisi handle ---------- */
+/* Bungkus tiap slider, lalu di layar sentuh hanya handle yang bisa digeser */
+const coarse = matchMedia('(pointer:coarse)');
+panel.querySelectorAll('input[type=range]').forEach(r => {
+  const w = mk('div', 'rg'); r.replaceWith(w); w.append(r);
+  let st = null;
+  const frac = () => (r.value - r.min) / (r.max - r.min);
+  w.addEventListener('pointerdown', e => {
+    if (!coarse.matches) return;
+    const b = r.getBoundingClientRect();
+    if (Math.abs(e.clientX - (b.left + frac() * b.width)) > 32) return; // di luar handle: biarkan scroll
+    st = { id: e.pointerId, x: e.clientX, y: e.clientY, f: frac(), w: b.width, lock: false };
+  });
+  w.addEventListener('pointermove', e => {
+    if (!st || e.pointerId !== st.id) return;
+    const dx = e.clientX - st.x, dy = e.clientY - st.y;
+    if (!st.lock) {
+      if (Math.abs(dy) > 8 && Math.abs(dy) > Math.abs(dx)) { st = null; return; } // gerak vertikal = scroll
+      if (Math.abs(dx) < 6) return;
+      st.lock = true; st.x = e.clientX; w.classList.add('drag');
+      try { w.setPointerCapture(e.pointerId); } catch (_) {}
+      return;
+    }
+    const mn = +r.min, mx = +r.max, step = parseFloat(r.step) || 1;
+    let v = mn + clamp(st.f + (e.clientX - st.x) / st.w, 0, 1) * (mx - mn);
+    v = +(Math.round((v - mn) / step) * step + mn).toFixed(4);
+    if (String(v) !== String(r.value)) { r.value = v; r.dispatchEvent(new Event('input', { bubbles: true })); }
+  });
+  const end = () => { st = null; w.classList.remove('drag'); };
+  ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => w.addEventListener(n, end));
+});
+
+const paint = r => r.style.setProperty('--p', ((r.value - r.min) / (r.max - r.min) * 100) + '%');
+const paintAll = () => panel.querySelectorAll('input[type=range]').forEach(paint);
+document.addEventListener('input', e => { if (e.target.type === 'range') paint(e.target); });
+
+/* ---------- 3. Navigasi (rail di desktop, bar di mobile) ---------- */
+function showPage(id){
+  pages.forEach(p => p.classList.toggle('active', p.dataset.page === id));
+  document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.page === id ? 'page' : 'false'));
+  panel.scrollTo({ top: 0 });
+  paintAll();
+}
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showPage(b.dataset.page); });
+showPage('tim');
+
+/* ---------- 4. Kontrol langsung di bawah preview ---------- */
+const setText = (id, v) => { const e = $(id); v = String(v); if (e && e.textContent !== v) e.textContent = v; };
+let lastRun = null, lastExp = null, lastShow = null;
+function updateLive(){
+  setText('lHn', S.home.abbr || 'HOME'); setText('lAn', S.away.abbr || 'AWAY');
+  setText('lHs', S.home.score); setText('lAs', S.away.score);
+  setText('lClock', fmt(clk.sec));
+  $('jH').style.setProperty('--c1', S.home.p1); $('jH').style.setProperty('--c2', S.home.p2);
+  $('jA').style.setProperty('--c1', S.away.p1); $('jA').style.setProperty('--c2', S.away.p2);
+  if (clk.running !== lastRun) {
+    lastRun = clk.running;
+    $('liveIc').innerHTML = lastRun ? ICON.pause : ICON.play;
+    $('liveToggle').setAttribute('aria-label', lastRun ? 'Pause' : 'Play');
+  }
+  if (showing !== lastShow) {
+    lastShow = showing;
+    $('fabTest').innerHTML = `<svg class="ic" viewBox="0 0 24 24">${showing ? ICON.eyeoff : ICON.flask}</svg>${showing ? 'Sembunyikan' : 'Tes tanpa gol'} <kbd>${showing ? 'H' : 'T'}</kbd>`;
+  }
+  const expSt = exporting ? 'rec' : anCd ? 'cd' : analogOn ? 'an' : 'idle';
+  if (expSt !== lastExp) {
+    lastExp = expSt;
+    $('expLbl').textContent = { rec:'Stop rekam', cd:'Batal', an:'Mulai rekam', idle:'Ekspor video' }[expSt];
+    $('expBtn').classList.toggle('rec', expSt === 'rec' || expSt === 'cd');
+  }
+  if (analogOn && exporting) setText('recBadge', '● REC ' + fmt(Math.floor((performance.now() - recT0) / 1000)));
+  setText('stageInfo', `${$('resSel').value}×${$('resSel').value} px, ${$('fpsSel').value} fps`);
+}
+const _sync = syncInputs;
+syncInputs = function(){ _sync(); paintAll(); updateLive(); };
+setInterval(updateLive, 250);
+
+$('live').addEventListener('click', e => {
+  const b = e.target.closest('[data-score]'); if (!b) return;
+  const t = S[b.dataset.score];
+  t.score = Math.max(0, (parseInt(t.score) || 0) + (+b.dataset.d));
+  syncInputs();
+});
+$('liveToggle').onclick = () => $('btnPlay').click();
+$('fabGoal').onclick = () => $('btnGoalScore').click();
+/* Tes tanpa gol menahan banner di preview sampai ditekan Sembunyikan */
+$('btnGoalNow').addEventListener('click', () => clearTimeout(hideTimer));
+$('btnGoalNow').textContent = 'Tes tanpa gol (tetap tampil)';
+$('fabTest').onclick = () => (showing ? $('btnHideGoal') : $('btnGoalNow')).click();
+$('expBtn').onclick = () => (exporting ? $('btnStopRec') : $('btnRec')).click();
+
+/* Latar preview: segmented button (desktop) tersambung ke pilihan lama */
+const seg = $('bgSeg'), bgSel = $('bgSel');
+const syncSeg = () => seg.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.bg === bgSel.value));
+seg.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  bgSel.value = b.dataset.bg; bgSel.dispatchEvent(new Event('change'));
+});
+bgSel.addEventListener('change', syncSeg); syncSeg();
+
+/* Mobile: preview mengecil saat panel di-scroll ke bawah, kembali saat scroll ke atas */
+const mobileQ = matchMedia('(max-width:959px)'), landQ = matchMedia('(orientation:landscape) and (max-height:540px)');
+let lastTop = 0, acc = 0, quiet = 0;
+$('stageIc').innerHTML = ICON.less;
+function setStage(small){
+  document.body.classList.toggle('stage-sm', small);
+  $('stageIc').innerHTML = small ? ICON.more : ICON.less;
+  quiet = performance.now() + 450; acc = 0;   // abaikan scroll akibat perubahan tinggi
+  setTimeout(() => { lastTop = panel.scrollTop; acc = 0; }, 480);
+}
+$('stageToggle').onclick = () => setStage(!document.body.classList.contains('stage-sm'));
+panel.addEventListener('scroll', () => {
+  if (!mobileQ.matches || landQ.matches) return;
+  const t = panel.scrollTop, d = t - lastTop; lastTop = t;
+  if (performance.now() < quiet) return;
+  acc = d * acc < 0 ? d : acc + d;
+  const small = document.body.classList.contains('stage-sm');
+  if (!small && acc > 28 && t > 48) setStage(true);
+  else if (small && (acc < -28 || t < 8)) setStage(false);
+}, { passive: true });
+new ResizeObserver(() => fitCanvas()).observe($('viewWrap'));
+
+/* ---------- 5. Tema terang atau gelap ---------- */
+const root = document.documentElement;
+function applyTheme(t){
+  root.dataset.theme = t;
+  $('themeIc').innerHTML = t === 'dark' ? ICON.sun : ICON.moon;
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', getComputedStyle(document.body).backgroundColor);
+  try { localStorage.setItem('efb_theme', t); } catch (e) {}
+}
+$('themeBtn').onclick = () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+applyTheme(root.dataset.theme || 'dark');
+
+/* ---------- 6. Pintasan keyboard (khusus desktop dengan mouse) ---------- */
+const fine = matchMedia('(hover:hover) and (pointer:fine)');
+document.addEventListener('keydown', e => {
+  if (!fine.matches || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('input,select,textarea,button,summary,[contenteditable]')) return;
+  const k = e.key.toLowerCase();
+  if (e.code === 'Space') { e.preventDefault(); analogOn ? $('expBtn').click() : $('btnPlay').click(); }
+  else if (/^[1-6]$/.test(k)) showPage(PAGES[k - 1].id);
+  else if (analogOn) return;
+  else if (k === 'g') $('btnGoalScore').click();
+  else if (k === 't') $('btnGoalNow').click();
+  else if (k === 'h') $('btnHideGoal').click();
+});
+
+/* ---------- 7. Urungkan dan ulangi (Ctrl+Z) ---------- */
+/* Riwayat memantau pengaturan tampilan saja. Skor dan jumlah gol tidak ikut diurungkan. */
+const strip = () => { const c = JSON.parse(JSON.stringify(S)); delete c.home.score; delete c.away.score; delete c.goal.count; return JSON.stringify(c); };
+const INIT = JSON.parse(JSON.stringify(S));
+let committed = strip(), last = committed, lastAt = 0;
+const undoSt = [], redoSt = [];
+let snackT = null;
+function snack(msg){
+  const e = $('snack'); e.textContent = msg; e.classList.add('on');
+  clearTimeout(snackT); snackT = setTimeout(() => e.classList.remove('on'), 2200);
+}
+function refreshUndo(){
+  $('undoBtn').disabled = !(undoSt.length || last !== committed);
+  $('redoBtn').disabled = !redoSt.length;
+}
+function commit(){
+  if (last === committed) return;
+  undoSt.push(committed); if (undoSt.length > 100) undoSt.shift();
+  redoSt.length = 0; committed = last;
+}
+function applySnap(str){
+  const d = JSON.parse(str), keep = [S.home.score, S.away.score, S.goal.count];
+  for (const [k, v] of Object.entries(d)) { if (v && typeof v === 'object' && S[k]) Object.assign(S[k], v); else S[k] = v; }
+  [S.home.score, S.away.score, S.goal.count] = keep;
+  const a = document.activeElement; if (a && a.type === 'range') a.blur();
+  refreshPalSelects(); syncInputs();
+  committed = last = strip();
+}
+function undo(){
+  last = strip(); commit();
+  if (!undoSt.length) return snack('Tidak ada yang bisa diurungkan');
+  redoSt.push(committed); applySnap(undoSt.pop());
+  snack(`Diurungkan, sisa ${undoSt.length} langkah`); refreshUndo();
+}
+function redo(){
+  if (!redoSt.length) return snack('Tidak ada yang bisa diulangi');
+  undoSt.push(committed); applySnap(redoSt.pop());
+  snack('Diulangi'); refreshUndo();
+}
+setInterval(() => {
+  const s = strip(), now = performance.now();
+  if (s !== last) { last = s; lastAt = now; }
+  else if (last !== committed && now - lastAt >= 350) commit(); // geseran slider dihitung satu langkah
+  refreshUndo();
+}, 150);
+$('undoBtn').onclick = undo; $('redoBtn').onclick = redo;
+document.addEventListener('keydown', e => {
+  if (!(e.ctrlKey || e.metaKey)) return;
+  const k = e.key.toLowerCase();
+  if (k !== 'z' && k !== 'y') return;
+  if (e.target.matches && e.target.matches('input[type=text],input[type=number],textarea')) return; // undo teks bawaan browser
+  e.preventDefault();
+  (k === 'y' || e.shiftKey) ? redo() : undo();
+});
+
+/* Ketuk angka di samping slider untuk mengembalikan ke nilai saat halaman dibuka */
+panel.querySelectorAll('.val').forEach(v => { v.title = 'Ketuk untuk kembali ke nilai awal'; });
+panel.addEventListener('click', e => {
+  const v = e.target.closest('.val'); if (!v || !v.dataset.show) return;
+  const path = v.dataset.show, init = getPath(INIT, path);
+  const input = panel.querySelector(`[data-path="${path}"]`);
+  if (init === undefined || !input) return;
+  input.value = init; input.dispatchEvent(new Event('input', { bubbles: true }));
+  snack('Dikembalikan ke nilai awal, bisa diurungkan');
+});
+
+/* ---------- 8. Mode analog ---------- */
+const modeBtn = $('modeBtn'), vw = $('viewWrap'), brandT = document.querySelector('.bt .t');
+const curPage = () => document.querySelector('#nav [aria-current=page]')?.dataset.page;
+function setAnalog(on){
+  if (on === analogOn) { if (on) showPage('analog'); return; }
+  if (exporting || anCd) { snack('Hentikan rekaman dulu sebelum ganti mode'); return; }
+  analogOn = on;
+  document.body.classList.toggle('an', on);
+  modeBtn.classList.toggle('on', on); modeBtn.setAttribute('aria-pressed', on);
+  brandT.textContent = on ? 'eFootball Analog' : 'eFootball Scoreboard';
+  anToggle.textContent = on ? 'Kembali ke scoreboard' : 'Aktifkan mode analog';
+  if (on) { pause(); showPage('analog'); snack('Mode analog aktif'); }
+  else { if (curPage() === 'analog') showPage('tim'); snack('Kembali ke scoreboard'); }
+}
+modeBtn.onclick = anToggle.onclick = () => setAnalog(!analogOn);
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.page === 'analog') setAnalog(true); });
+
+/* Sentuh atau mouse di preview menggerakkan analog */
+let ad = null;
+const toLogic = e => { const r = cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * W, y: (e.clientY - r.top) / r.height * H }; };
+function anMove(p){
+  const a = S.an;
+  if (a.mode === 'abs') { AT.x = p.x - a.x; AT.y = p.y - a.y; }
+  else { AT.x = ad.tx + (p.x - ad.sx) * a.gain; AT.y = ad.ty + (p.y - ad.sy) * a.gain; }
+  anLimit(AT);
+}
+vw.addEventListener('pointerdown', e => {
+  if (!analogOn || e.button > 0 || e.target.closest('.stagetoggle')) return;
+  try { vw.setPointerCapture(e.pointerId); } catch (_) {}
+  const p = toLogic(e);
+  ad = { id: e.pointerId, sx: p.x, sy: p.y, tx: AT.x, ty: AT.y }; AP.down = true;
+  anMove(p);
+});
+vw.addEventListener('pointermove', e => { if (ad && e.pointerId === ad.id) anMove(toLogic(e)); });
+const anUp = e => { if (ad && e.pointerId === ad.id) { ad = null; AP.down = false; } };
+['pointerup', 'pointercancel'].forEach(n => vw.addEventListener(n, anUp));
+
+/* Keyboard: panah atau WASD */
+const AK = { arrowleft:'l', a:'l', arrowright:'r', d:'r', arrowup:'u', w:'u', arrowdown:'d', s:'d' };
+document.addEventListener('keydown', e => {
+  if (!analogOn || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('input,select,textarea,[contenteditable]')) return;
+  const k = AK[e.key.toLowerCase()]; if (!k) return;
+  e.preventDefault(); anKeys.add(k);
+});
+document.addEventListener('keyup', e => { const k = AK[e.key.toLowerCase()]; if (k) anKeys.delete(k); });
+window.addEventListener('blur', () => anKeys.clear());
+
+/* Kontrol di bawah preview */
+const RECI = '<circle cx="12" cy="12" r="7" fill="currentColor" stroke="none"/>', STOPI = '<rect x="6" y="6" width="12" height="12" rx="2" fill="currentColor" stroke="none"/>';
+let lastAn = '';
+$('anRec').onclick = () => $('expBtn').click();
+$('anCenter').onclick = () => { AT.x = AT.y = 0; };
+setInterval(() => {
+  if (!analogOn) return;
+  const m = anMax() || 1;
+  setText('anXY', `X ${Math.round(AP.x / m * 100)} · Y ${Math.round(-AP.y / m * 100)}`);
+  const st = exporting ? 'rec' : anCd ? 'cd' : 'idle';
+  if (st !== lastAn) {
+    lastAn = st;
+    $('anRec').innerHTML = `<svg class="ic" viewBox="0 0 24 24">${st === 'idle' ? RECI : STOPI}</svg>${{ rec:'Stop rekam', cd:'Batal', idle:'Mulai rekam' }[st]}`;
+    $('anRec').classList.toggle('recording', st !== 'idle');
+  }
+}, 100);
+$('btnResetAnalog').onclick = () => { Object.assign(S.an, AN_DEFAULT); syncInputs(); snack('Pengaturan analog direset, bisa diurungkan'); };
+
+syncInputs();
+fitCanvas();
+})();
+</script>
+</body>
+</html>
