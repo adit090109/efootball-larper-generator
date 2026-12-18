@@ -528,7 +528,7 @@ body.an #viewWrap:active{cursor:grabbing}
   <div class="btnrow">
     <button id="btnAmSb" class="alt">Unduh preset XML scoreboard Alight Motion</button>
   </div>
-  <div class="hint">Preset scoreboard: layer, posisi, dan animasi mengikuti contoh XML buatanmu. Skor, jumlah gol, dan nama pemain dianggap kondisi sebelum gol. Foto pemain berupa kotak abu-abu, isi lewat Fill > Gambar di Alight Motion. Logo klub dan kartu dipasang manual.</div>
+  <div class="hint">Preset scoreboard: layer, posisi, dan animasi mengikuti contoh XML buatanmu. Skor, jumlah gol, dan nama pemain dianggap kondisi sebelum gol. Foto pemain berupa kotak abu-abu, isi lewat Fill > Gambar di Alight Motion. Logo klub dan kartu dipasang manual. Logo vektor di sebelah timer sudah termasuk.</div>
   <div class="hint">Preset XML dibuat dari gerakan analog pada rekaman terakhir (mode analog). Rekam dulu seperti biasa, lalu tekan tombol ini. Ukuran proyek 1080×1080, posisi mengikuti X dan Y di Tampilan Analog.</div>
   <div class="info" id="recInfo"></div>
   <div class="hint">Video direkam real-time dari "Mulai" sampai "Berhenti di" (23:45–26:54 sekitar 3 menit). Biarkan tab tetap terbuka dan aktif, layar HP jangan dikunci. Dengan latar warna, hasilnya MP4 jika browser mendukung, kalau tidak WEBM.</div>
@@ -1521,6 +1521,7 @@ Dibuat oleh eFootball Scoreboard (analog), format mengikuti ekspor Alight Motion
    Susunan layer, posisi, dan animasi mengikuti contoh XML buatan manual (Proyek_Baru_25_c7081c.xml).
    Yang berubah dari pengaturan HTML: warna, singkatan tim, skor, nama pemain, waktu gol, dan rentang jam.
    ========================================================= */
+const AM_LOGO_PATH = 'M -44.808 21.953C -37.252 21.936, -24.719 21.456, -22.159 21.918C -19.581 22.38, -17.91 25.918, -16.292 27.109C -14.674 28.318, -12.843 29.313, -11.048 30.131C -9.27 30.931, -7.386 31.589, -5.483 32.051C -3.563 32.496, -1.1279999 32.94, 1.077 32.993C 3.2810001 33.047, 6.606 32.798, 8.774 32.424C 10.943 32.033, 13.13 31.304, 15.103 30.487C 17.059 29.687, 18.997 28.727, 20.721 27.482C 22.463 26.256, 24.366 22.433, 27.139 21.918C 29.93 21.402, 42.25 22.06, 49.806 22.149C 48.419 24.62, 47.263 27.216, 45.663 29.544C 44.063 31.891, 41.254 35.198, 39.761 36.78C 38.286 38.362, 36.614 39.784, 34.89 41.1C 33.166 42.416, 30.677 44.193, 28.419 45.491C 26.143 46.789, 23.743 47.927, 21.29 48.869C 18.837 49.793, 15.174 50.842, 12.899 51.358C 10.623 51.873, 8.277 52.14, 5.966 52.3C 3.654 52.46, 1.326 52.46, -0.986 52.3C -3.297 52.14, -5.626 51.838, -7.919 51.358C -10.194 50.878, -13.946 49.704, -15.368 49.242C -16.772 48.78, -18.159 48.211, -19.492 47.553C -20.808 46.896, -24.097 45.242, -26.23 43.802C -28.363 42.362, -31.919 39.482, -33.27 38.291C -34.639 37.082, -35.866 35.731, -37.021 34.344C -38.194 32.958, -40.008 30.771, -41.234 28.798C -42.461 26.842, -43.617 24.247, -44.808 21.953L -44.808 21.953L -44.808 21.953L -44.808 21.953L -44.808 21.953M 49.806 -22.384C 42.179 -22.296, 28.579 -21.94, 26.961 -22.136C 25.343 -22.331, 24.721 -24.553, 23.459 -25.567C 22.179 -26.598, 20.383 -27.949, 18.659 -28.838C 16.952 -29.744, 13.397 -31.273, 11.406 -31.896C 9.397 -32.518, 7.317 -32.891, 5.219 -33.033C 3.139 -33.176, 0.43699992 -33.176, -1.91 -32.838C -4.274 -32.5, -6.977 -31.86, -9.359 -30.9C -11.741 -29.958, -14.657 -28.34, -16.666 -26.971C -18.674 -25.584, -19.759 -22.527, -22.159 -22.136C -24.559 -21.744, -37.252 -22.296, -44.808 -22.384C -43.866 -24.162, -43.066 -26.011, -41.981 -27.718C -40.914 -29.424, -39.154 -31.949, -37.59 -33.833C -36.043 -35.7, -34.337 -37.46, -32.523 -39.078C -30.71 -40.696, -28.097 -42.616, -26.603 -43.664C -25.11 -44.696, -23.546 -45.638, -21.928 -46.473C -20.31 -47.309, -18.106 -48.358, -16.114 -49.087C -14.123 -49.833, -11.563 -50.687, -9.234 -51.22C -6.888 -51.736, -4.452 -52.109, -2.052 -52.287C 0.36599994 -52.447, 4.757 -52.464, 6.908 -52.34C 9.041 -52.216, 11.192 -51.878, 13.272 -51.398C 15.37 -50.936, 18.179 -50.171, 20.543 -49.282C 22.89 -48.393, 26.019 -46.953, 28.223 -45.727C 30.428 -44.5, 32.543 -43.078, 34.517 -41.513C 36.49 -39.949, 39.068 -37.656, 40.899 -35.7C 42.712 -33.744, 44.366 -31.629, 45.859 -29.407C 47.334 -27.184, 48.49 -24.713, 49.806 -22.384L 49.806 -22.384L 49.806 -22.384L 49.806 -22.384L 49.806 -22.384M -48.737 -9.727C -21.252 -9.744, 32.846 -9.798, 33.717 -9.78C 34.588 -9.744, 34.463 -8.18, 34.659 -7.344C 34.854 -6.491, 35.352 -4.109, 35.406 -2.456C 35.459 -0.81999993, 35.228 3.998, 35.032 5.42C 34.837 6.842, 35.157 9.473, 33.717 9.544C 32.277 9.616, -48.239 9.544, -48.594 9.544C -48.968 9.544, -49.092 8.958, -49.163 8.602C -49.234 8.247, -49.661 5.616, -49.732 4.122C -49.803 2.611, -49.857 -2.509, -49.732 -4.34C -49.59 -6.153, -49.074 -7.931, -48.737 -9.727L -48.737 -9.727L -48.737 -9.727L -48.737 -9.727L -48.737 -9.727';
 function buildAmScoreboardXml(o){
   const f6 = n => (+n).toFixed(6), R = '\r\n';
   const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -1536,12 +1537,12 @@ function buildAmScoreboardXml(o){
     return `${ind}<${tag}>${R}` + items.map(k => `${ind}  <kf t="${k.t.toFixed(6)}" v="${k.v}"${k.e ? ` e="${k.e}"` : ''} />`).join(R) + `${R}${ind}</${tag}>`;
   };
   const rect = (label, x, y, w, h, color, opt = {}) => `  <shape id="${id()}" label="${esc(label)}" startTime="0" endTime="${total}" fillType="color"${opt.blend ? ` blending="${opt.blend}"` : ''} mediaFillMode="fill" s=".rect">${R}    <transform>${R}      <location value="${f6(x)},${f6(y)},0.000000" />${opt.scale ? `${R}      <scale value="${f6(opt.scale)},${f6(opt.scale)}" />` : ''}${R}    </transform>${R}    <fillColor value="${col(color)}" />${R}    <property name="size" type="vec2" value="${f6(w)},${f6(h)}" />${R}  </shape>`;
-  const text = (label, str, x, y, color, font, start, end, ind = '  ', scale) => `${ind}<text id="${id()}" label="${esc(label)}" startTime="${rd(start)}" endTime="${rd(end)}" fillType="color" mediaFillMode="fill" size="18.000000" font="imported?name=${font}" wrapWidth="512" align="center">${R}${ind}  <transform>${R}${ind}    <location value="${f6(x)},${f6(y)},0.000000" />${scale ? `${R}${ind}    <scale value="${f6(scale)},${f6(scale)}" />` : ''}${R}${ind}  </transform>${R}${ind}  <fillColor value="${col(color)}" />${R}${ind}  <content>${esc(str)}</content>${R}${ind}</text>`;
+  const text = (label, str, x, y, color, font, start, end, ind = '  ', scale, align = 'center') => `${ind}<text id="${id()}" label="${esc(label)}" startTime="${rd(start)}" endTime="${rd(end)}" fillType="color" mediaFillMode="fill" size="18.000000" font="imported?name=${font}" wrapWidth="512" align="${align}">${R}${ind}  <transform>${R}${ind}    <location value="${f6(x)},${f6(y)},0.000000" />${scale ? `${R}${ind}    <scale value="${f6(scale)},${f6(scale)}" />` : ''}${R}${ind}  </transform>${R}${ind}  <fillColor value="${col(color)}" />${R}${ind}  <content>${esc(str)}</content>${R}${ind}</text>`;
   const BOLD = 'eFootballSans-Bold.ttf', STENCIL = 'eFootballStencil-Regular.ttf';
   const inner = (tt, body) => `<scene title="" width="1080" height="1080" exportWidth="1080" exportHeight="1080" precompose="dynamicResolution" bgcolor="#00000000" totalTime="${rd(tt)}" fps="${o.fps}" modifiedTime="0" amver="1028425" ffver="106" am="com.alightcreative.motion/5.0.273.1028425" amplatform="android" retime="off" retimeAdaptFPS="false">${R}${body}${R}    </scene>`;
   const innerRect = (label, x, y, w, h, color, opt = {}, tt) => `      <shape id="${id()}" label="${esc(label)}" startTime="0" endTime="${rd(tt)}" fillType="color"${opt.blend ? ` blending="${opt.blend}"` : ''} mediaFillMode="fill" s=".rect">${R}        <transform>${R}          <location value="${f6(x)},${f6(y)},0.000000" />${opt.scale ? `${R}          <scale value="${f6(opt.scale)},${f6(opt.scale)}" />` : ''}${R}        </transform>${R}        <fillColor value="${col(color)}" />${R}        <property name="size" type="vec2" value="${f6(w)},${f6(h)}" />${R}      </shape>`;
-  const group = (label, start, end, locXml, pivot, scn) => `  <embedScene id="${id()}" label="${esc(label)}" startTime="${rd(start)}" endTime="${rd(end)}" fillType="intrinsic"${end - start > scn.tt ? ` outTime="${rd(end - start)}"` : ''} mediaFillMode="fill">${R}    <transform>${R}${locXml}${R}      <pivot value="${pivot}" />${scn.scale ? `${R}      <scale value="${f6(scn.scale)},${f6(scn.scale)}" />` : ''}${R}    </transform>${R}    <fillColor value="#ff000000" />${R}    ${scn.xml}${R}  </embedScene>`;
-  const goalIn = (label, start, end, pivot, locKfs, tt, body) => group(label, start, end, kfs('location', locKfs, start, end, '      '), pivot, { tt, xml: inner(tt, body) });
+  const group = (label, start, end, locXml, pivot, scn) => `  <embedScene id="${id()}" label="${esc(label)}" startTime="${rd(start)}" endTime="${rd(end)}" fillType="intrinsic"${scn.forceOut || end - start > scn.tt ? ` outTime="${rd(end - start)}"` : ''} mediaFillMode="fill">${R}    <transform>${R}${locXml}${R}      <pivot value="${pivot}" />${scn.scale ? `${R}      <scale value="${f6(scn.scale)},${f6(scn.scale)}" />` : ''}${R}    </transform>${R}    <fillColor value="#ff000000" />${R}    ${scn.xml}${R}  </embedScene>`;
+  const goalIn = (label, start, end, pivot, locKfs, tt, body) => group(label, start, end, kfs('location', locKfs, start, end, '      '), pivot, { tt, forceOut: tt >= total, xml: inner(tt, body) });
 
   const out = [];
   // 1. foto kartu pemain (placeholder abu-abu: isi dengan foto lewat Fill > Gambar di Alight Motion)
@@ -1564,13 +1565,13 @@ function buildAmScoreboardXml(o){
 
   // 3. Today's Goal dan By, 4. Nama Pemain
   const bannerKf = (down, up, e1, e2) => [{ T: 3458, v: '540.000000,540.000000,0.000000' }, { T: 4041, v: `540.000000,${down},0.000000`, e: e1 }, { T: 9875, v: `540.000000,${down},0.000000` }, { T: 10541, v: `${up}`, e: e2 }];
-  out.push(goalIn('Todays Goal dan By', 0, total, '-88.000000,-333.500000', bannerKf('696.000000', '539.500000,521.500000,0.000000', 'cubicBezier 0.0 1.0 0.0 1.0', 'cubicBezier 0.7589958 0.0 1.0 1.0'), 4416,
-    innerRect('Background Todays goal', 441.5, 206.5, 370, 40, o.bar, {}, 4415) + R +
-    text("Today's Goal", `Today's Goal : ${o.count} `, 266, 201, o.accent, BOLD, 0, 4416, '      ', 0.837891) + R +
-    text('By', `By : ${o.by}`, 638, 201, o.accent, BOLD, 0, 4416, '      ', 0.837891)));
-  out.push(goalIn('Nama Pemain', 0, total, '-120.750000,-335.500000', bannerKf('618.000000', '540.000000,539.000000,0.000000', 'cubicBezier 0.3261866 0.8038461 1.0 1.0', 'cubicBezier 0.46757323 1.0 1.0 1.0'), 4416,
-    innerRect('Background Nama Pemain', 441.5, 204.5, 370, 40, o.accent, {}, 4415) + R +
-    text('Nama Pemain', `${o.num} ${o.name}`, 241.5, 201, o.accentText, BOLD, 0, 4416, '      ', 0.837891)));
+  out.push(goalIn('Todays Goal dan By', 0, total, '-88.000000,-333.500000', bannerKf('696.000000', '539.500000,521.500000,0.000000', 'cubicBezier 0.0 1.0 0.0 1.0', 'cubicBezier 0.7589958 0.0 1.0 1.0'), total,
+    innerRect('Background Todays goal', 441.5, 206.5, 370, 40, o.bar, {}, total) + R +
+    text("Today's Goal", `Today's Goal : ${o.count} `, 321, 201, o.accent, BOLD, 0, total, '      ', 0.837891, 'left') + R +
+    text('By', `By : ${o.by}`, 638, 201, o.accent, BOLD, 0, total, '      ', 0.837891)));
+  out.push(goalIn('Nama Pemain', 0, total, '-120.750000,-335.500000', bannerKf('618.000000', '540.000000,539.000000,0.000000', 'cubicBezier 0.3261866 0.8038461 1.0 1.0', 'cubicBezier 0.46757323 1.0 1.0 1.0'), total,
+    innerRect('Background Nama Pemain', 441.5, 204.5, 370, 40, o.accent, {}, total) + R +
+    text('Nama Pemain', `${o.num} ${o.name}`, 315.5, 197.59671, o.accentText, BOLD, 0, total, '      ', 0.837891, 'left')));
 
   // papan skor
   out.push(rect('Background Scoreboard', 441.5, 204, 370, 40, o.bar));
@@ -1600,6 +1601,7 @@ function buildAmScoreboardXml(o){
   }
   out.push(group('Waktu', 0, total, '      <location value="540.000000,540.000000,0.000000" />', '108.000000,-338.500000', { tt: total, xml: inner(total, clk.join(R)) }));
   out.push(rect('Penutup Agar Card ga Keliatan', 444, 57, 1521, 107, '#000064', { blend: 'exclude' }));
+  out.push(`  <shape id="${id()}" label="Logo Deket Timer" startTime="0" endTime="${total}" fillType="color" mediaFillMode="fill">${R}    <transform>${R}      <location value="767.437256,202.711288,0.000000" />${R}      <scale value="0.590904,0.590904" />${R}    </transform>${R}    <fillColor value="${col(o.accent)}" />${R}    <path d="${AM_LOGO_PATH}" />${R}  </shape>`);
 
   const d = new Date(), pad = n => String(n).padStart(2, '0');
   return `<?xml version='1.0' encoding='UTF-8' ?><!--
@@ -1629,6 +1631,9 @@ $('btnAmSb').addEventListener('click', () => {
   const st = parseTime($('startIn').value), en = parseTime($('endIn').value), ga = parseTime($('goalAtIn').value);
   if (st === null || en === null || en <= st) { alert('Isi "Mulai" dan "Berhenti di" dengan format mm:ss, dan Berhenti di harus lebih besar dari Mulai.'); return; }
   if (ga === null || ga < st || ga >= en) { alert(`Waktu gol (${$('goalAtIn').value || 'kosong'}) harus berada di antara ${$('startIn').value} dan ${$('endIn').value}. Ubah kolom "Gol pada".`); return; }
+  // banner butuh waktu tampil + sekitar 0,7 detik untuk keluar sebelum klip selesai
+  const dur = Math.max(2, +S.goal.dur || 6), maxGoal = Math.floor(((en - st) * 1000 + 582 - dur * 1000 - 700) / 1000);
+  if (ga - st > maxGoal) { alert(maxGoal < 0 ? `Klip terlalu pendek untuk banner gol (lama tampil ${dur} detik). Perpanjang "Berhenti di" atau kurangi "Tampil (detik)".` : `Banner gol tampil ${dur} detik, jadi gol paling lambat di ${fmt(st + maxGoal)} supaya banner tidak terpotong. Ubah "Gol pada" atau kurangi "Tampil (detik)".`); return; }
   const n = en - st + 1;
   if (n > 300 && !confirm(`Jam akan dibuat dari ${n} lapisan teks (satu per detik) dan bisa berat di Alight Motion. Lanjut?`)) return;
   const blob = new Blob([buildAmScoreboardXml(amScoreboardOpts(st, en, ga))], { type: 'text/xml' });
