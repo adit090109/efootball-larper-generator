@@ -74,6 +74,15 @@ svg.ic.fill{fill:currentColor;stroke:none}
   background:var(--on-surface);color:var(--surface);font:400 14px/20px var(--font);box-shadow:var(--e3);
   opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}
 .snack.on{opacity:1;transform:none}
+dialog.recdlg{border:0;padding:24px;border-radius:28px;background:var(--sc-high);color:var(--on-surface);width:min(360px,calc(100vw - 32px));font:400 14px/20px var(--font)}
+dialog.recdlg::backdrop{background:rgba(0,0,0,.5)}
+.recdlg h3{margin:0 0 4px;font:500 22px/28px var(--font)}
+.recdlg p{margin:0 0 16px;color:var(--on-surface-variant)}
+.recdlg .opts{display:flex;flex-direction:column;gap:8px}
+.recdlg button{appearance:none;border:0;cursor:pointer;min-height:48px;padding:0 20px;border-radius:24px;font:500 14px/20px var(--font);background:var(--secondary-container);color:var(--on-secondary-container)}
+.recdlg button.main{background:var(--primary);color:var(--on-primary)}
+.recdlg button.plain{background:none;color:var(--on-surface-variant)}
+.recdlg button:disabled{opacity:.4;cursor:default}
 .appbtn::after,.iconbtn::after,.fab::after,#panel button::after,.seg button::after{content:"";position:absolute;inset:0;background:currentColor;opacity:0;transition:opacity .15s;pointer-events:none;border-radius:inherit}
 .appbtn:hover::after,.iconbtn:hover::after,.fab:hover::after,#panel button:hover::after,.seg button:hover::after{opacity:.08}
 .appbtn:active::after,.iconbtn:active::after,.fab:active::after,#panel button:active::after,.seg button:active::after{opacity:.12}
@@ -249,6 +258,7 @@ body.an .live{display:none}
 .fab.recording{background:var(--error);color:var(--on-error)}
 .anonly{display:none}
 body.an .anonly{display:inline}
+body.bt #anCenter{display:none}
 body.an .sbonly{display:none}
 body.an #viewWrap{touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}
 body.an #viewWrap:active{cursor:grabbing}
@@ -258,6 +268,29 @@ body.an #viewWrap:active{cursor:grabbing}
   .liveAn .xy{min-width:0;font-size:12px}
   .liveAn .fab{height:48px}
   .liveAn .fab.tonal{height:40px}
+}
+/* ===== Mode subtitusi ===== */
+.liveSub{display:none;align-items:center;justify-content:space-between;gap:16px;padding:14px 24px;background:var(--sc-high);border-radius:var(--r-xl)}
+body.sub .liveSub{display:flex}
+body.sub .live{display:none}
+.liveSub .xy{min-width:11ch;color:var(--on-surface-variant);font:500 14px/20px var(--font);font-variant-numeric:tabular-nums}
+.subonly{display:none}
+body.sub .subonly{display:inline}
+body.sub .sbonly{display:none}
+@media (max-width:959px){
+  .liveSub{padding:8px 12px;gap:8px;border-radius:20px}
+  .liveSub .xy{display:none}
+  .liveSub{justify-content:center}
+  .liveSub .fab{height:48px}
+  .liveSub .fab.tonal{height:40px}
+  .liveSub .fab{white-space:nowrap;padding:0 16px}
+  .nav{overflow-x:auto;justify-content:flex-start;scrollbar-width:none}
+  .nav::-webkit-scrollbar{display:none}
+  .nav button{flex:0 0 20%}
+}
+@media (max-width:959px) and (orientation:landscape) and (max-height:540px){
+  .nav{overflow-x:visible;overflow-y:auto}
+  .nav button{flex:none}
 }
 @media (prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -285,6 +318,8 @@ body.an #viewWrap:active{cursor:grabbing}
     <button data-page="kartu" aria-current="false"><span class="pill"><svg class="ic" viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-3 9-3 10 0"/></svg></span>Kartu</button>
     <button data-page="gaya" aria-current="false"><span class="pill"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3a9 9 0 100 18c1.1 0 2-.9 2-2 0-.5-.2-1-.5-1.3-.3-.3-.5-.8-.5-1.2 0-1.1.9-2 2-2h2.3c2 0 3.7-1.6 3.7-3.6C21 6.6 17 3 12 3z"/><path d="M7.5 11h.01M10 7.5h.01M15 7.5h.01"/></svg></span>Gaya</button>
     <button data-page="analog" aria-current="false"><span class="pill"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="13" cy="11" r="3.5"/></svg></span>Analog</button>
+    <button data-page="tombol" aria-current="false"><span class="pill"><svg class="ic" viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="10" rx="5"/><path d="M8 12h.01"/></svg></span>Tombol</button>
+    <button data-page="subtitusi" aria-current="false"><span class="pill"><svg class="ic" viewBox="0 0 24 24"><path d="M7 4v13M3.5 13.5L7 17l3.5-3.5M17 20V7M13.5 10.5L17 7l3.5 3.5"/></svg></span>Subtitusi</button>
     <button data-page="ekspor" aria-current="false"><span class="pill"><svg class="ic" viewBox="0 0 24 24"><path d="M12 4v11M7.5 10.5L12 15l4.5-4.5M5 20h14"/></svg></span>Ekspor</button>
   </nav>
 
@@ -497,6 +532,133 @@ body.an #viewWrap:active{cursor:grabbing}
     <button id="btnResetAnalog" class="alt">Reset pengaturan analog</button>
   </div>
 
+  <h3>Ekspor Analog</h3>
+  <div class="btnrow">
+    <button id="btnAmXml" class="alt" disabled>Unduh preset XML analog</button>
+  </div>
+  <div class="hint">Preset XML dibuat dari gerakan analog pada rekaman terakhir (mode analog). Rekam dulu seperti biasa, lalu tekan tombol ini. Ukuran proyek 1080×1080, posisi mengikuti X dan Y di Tampilan Analog.</div>
+
+  <h3>Tampilan Tombol</h3>
+  <label>Teks tombol 1</label>
+  <input type="text" data-path="bt.l1">
+  <label>Teks tombol 2</label>
+  <input type="text" data-path="bt.l2">
+  <label>Teks tombol 3</label>
+  <input type="text" data-path="bt.l3">
+  <label>Posisi X (tengah) <span class="val" data-show="bt.x"></span></label>
+  <input type="range" min="0" max="720" step="0.5" data-path="bt.x">
+  <label>Posisi Y tombol 1 <span class="val" data-show="bt.y"></span></label>
+  <input type="range" min="0" max="720" step="0.5" data-path="bt.y">
+  <label>Jarak antar tombol <span class="val" data-show="bt.gap"></span></label>
+  <input type="range" min="60" max="300" step="0.5" data-path="bt.gap">
+  <label>Lebar <span class="val" data-show="bt.w"></span></label>
+  <input type="range" min="80" max="700" step="0.5" data-path="bt.w">
+  <label>Tinggi <span class="val" data-show="bt.h"></span></label>
+  <input type="range" min="30" max="200" step="0.5" data-path="bt.h">
+  <label>Kelengkungan sudut <span class="val" data-show="bt.cr"></span></label>
+  <input type="range" min="0" max="100" step="0.5" data-path="bt.cr">
+  <label>Ukuran teks <span class="val" data-show="bt.fs"></span></label>
+  <input type="range" min="8" max="60" step="0.5" data-path="bt.fs">
+  <label>Kondensasi teks (lebar huruf) <span class="val" data-show="bt.sx"></span></label>
+  <input type="range" min="0.4" max="1.3" step="0.01" data-path="bt.sx">
+  <label>Font teks di preview</label>
+  <input type="text" data-path="bt.font">
+  <label>Kecepatan berubah warna saat ditekan (ms) <span class="val" data-show="bt.fade"></span></label>
+  <input type="range" min="1" max="300" step="1" data-path="bt.fade">
+  <div class="row">
+    <div><label>Warna tombol</label><input type="color" data-path="bt.c"></div>
+    <div><label>Warna saat ditekan</label><input type="color" data-path="bt.cp"></div>
+  </div>
+  <label>Warna teks</label>
+  <input type="color" data-path="bt.tc">
+  <div class="btnrow">
+    <button id="btnResetBt" class="alt">Reset pengaturan tombol</button>
+  </div>
+  <div class="hint">Tekan tombol di preview, bisa disentuh beberapa jari sekaligus atau di-spam. Dengan keyboard: Z, X, C untuk tombol 1, 2, 3.</div>
+
+  <h3>Suara Tombol</h3>
+  <label class="chk"><input type="checkbox" data-path="bt.snd"> Suara klik aktif (di preview dan di XML)</label>
+  <label>Volume <span class="val" data-show="bt.vol"></span></label>
+  <input type="range" min="0" max="100" step="1" data-path="bt.vol">
+  <label>Baris media suara dari XML contoh</label>
+  <input type="text" data-path="bt.media">
+  <label>Mulai klip suara (ms) <span class="val" data-show="bt.clipStart"></span></label>
+  <input type="number" min="0" step="1" data-path="bt.clipStart">
+  <label>Panjang klip (ms) <span class="val" data-show="bt.clipLen"></span></label>
+  <input type="number" min="20" step="1" data-path="bt.clipLen">
+  <label>Suara mulai lebih awal dari tekanan (ms) <span class="val" data-show="bt.lead"></span></label>
+  <input type="number" min="0" step="1" data-path="bt.lead">
+  <div class="hint">Di preview suaranya buatan browser. Di XML, suara memakai file suara dari baris media (isi awalnya dari contohmu) dan satu lapisan audio untuk setiap tekanan. Kalau mau suara lain, tempel baris media dari XML contoh baru.</div>
+
+  <h3>Ekspor Tombol</h3>
+  <div class="btnrow">
+    <button id="btnAmBt" class="alt" disabled>Unduh preset XML tombol</button>
+  </div>
+  <div class="hint">Tekan Mulai rekam di bawah preview, tekan tombol sesuka hati (boleh di-spam), lalu Stop rekam. Setelah itu tombol ini aktif. Hasilnya meniru contoh XML-mu: warna tombol berubah abu-abu saat ditekan, plus lapisan suara per tekanan.</div>
+
+  <h3>Mode Subtitusi</h3>
+  <div class="btnrow">
+    <button id="subToggle" class="alt">Aktifkan mode subtitusi</button>
+  </div>
+  <div class="hint">Mode ini mengganti preview dengan animasi pergantian pemain seperti contoh Proyek Baru 27: bar kuning Subtitutions, pemain keluar (segitiga merah) diganti pemain masuk (segitiga hijau), kartu pemain, dan skill yang keluar dari balik kartu. Warna navy dan kuning mengikuti halaman Gaya, kotak klub mengikuti halaman Kartu.</div>
+  <div class="hint">Preview menampilkan bagian kiri adegan 1920×1080 (lebar 1080 piksel), jadi posisinya sama dengan preset XML. Kalau tampilannya perlu dicek, geser garis waktu atau tekan Lihat pemain keluar.</div>
+
+  <h3>Pemain Subtitusi</h3>
+  <label>Judul bar kuning</label>
+  <input type="text" data-path="sub.title">
+  <div class="row">
+    <div><label>Pemain keluar</label><input type="text" data-path="sub.outName"></div>
+    <div><label>Nomor</label><input type="number" min="0" data-path="sub.outNum"></div>
+  </div>
+  <label>Foto kartu pemain keluar</label>
+  <input type="file" id="subOutFile" accept="image/*">
+  <div class="info" id="subOutInfo"></div>
+  <div class="row">
+    <div><label>Pemain masuk</label><input type="text" data-path="sub.inName"></div>
+    <div><label>Nomor</label><input type="number" min="0" data-path="sub.inNum"></div>
+  </div>
+  <label>Foto kartu pemain masuk</label>
+  <input type="file" id="subInFile" accept="image/*">
+  <div class="info" id="subInInfo"></div>
+  <div class="row">
+    <div><label>Segitiga keluar</label><input type="color" data-path="sub.outC"></div>
+    <div><label>Segitiga masuk</label><input type="color" data-path="sub.inC"></div>
+  </div>
+  <label class="chk"><input type="checkbox" data-path="sub.club"> Tampilkan kotak klub di kanan bar</label>
+  <div class="hint">Format JPG, PNG, atau WEBP. Foto kartu juga tersimpan otomatis di browser, seperti foto kartu di halaman Kartu.</div>
+
+  <h3>Skill Pemain Masuk</h3>
+  <div class="hint">Skill keluar bergantian dari balik kartu pemain masuk. Matikan saklar untuk menyembunyikan skill, teksnya tetap tersimpan dan bisa dinyalakan lagi kapan saja.</div>
+  <label class="chk"><input type="checkbox" data-path="sub.sk.0.on"> Skill 1 (paling bawah)</label>
+  <label>Teks skill 1</label>
+  <input type="text" data-path="sub.sk.0.t">
+  <label class="chk"><input type="checkbox" data-path="sub.sk.1.on"> Skill 2 (tengah)</label>
+  <label>Teks skill 2</label>
+  <input type="text" data-path="sub.sk.1.t">
+  <label class="chk"><input type="checkbox" data-path="sub.sk.2.on"> Skill 3 (paling atas)</label>
+  <label>Teks skill 3</label>
+  <input type="text" data-path="sub.sk.2.t">
+  <label class="chk"><input type="checkbox" data-path="sub.compact"> Rapatkan skill yang tersisa ke bawah</label>
+
+  <h3>Animasi Subtitusi</h3>
+  <div class="btnrow">
+    <button id="subPlay" class="red">Putar animasi</button>
+    <button id="subViewOut" class="alt">Lihat pemain keluar</button>
+    <button id="subViewIn" class="alt">Lihat pemain masuk</button>
+  </div>
+  <label>Garis waktu</label>
+  <input type="range" id="subScrub" min="0" max="4000" step="10" value="4000">
+  <label>Pemain keluar mulai di (detik) <span class="val" data-show="sub.outAt"></span></label>
+  <input type="range" min="0.8" max="6" step="0.05" data-path="sub.outAt">
+  <label>Tahan setelah skill muncul (detik) <span class="val" data-show="sub.tail"></span></label>
+  <input type="range" min="0.2" max="6" step="0.1" data-path="sub.tail">
+
+  <h3>Ekspor Subtitusi</h3>
+  <div class="btnrow">
+    <button id="btnAmSub" class="alt">Unduh preset XML subtitusi Alight Motion</button>
+  </div>
+  <div class="hint">Preset berukuran 1920×1080 dan mengikuti layer contohmu: Out In, Subtitusi, Skill, kotak klub, dan lapisan Penutup Celah. Hanya skill yang menyala yang dibuat. Foto pemain dan logo klub berupa kotak placeholder, isi lewat Fill &gt; Gambar di Alight Motion. Untuk video, tekan Mulai rekam di bawah preview: rekaman berhenti sendiri setelah animasi selesai, memakai resolusi, FPS, dan latar dari halaman Ekspor.</div>
+
   <h3>Ekspor Video</h3>
   <label>Resolusi video</label>
   <select id="resSel">
@@ -523,13 +685,17 @@ body.an #viewWrap:active{cursor:grabbing}
     <button id="btnStopRec" class="alt" disabled>Stop rekam</button>
   </div>
   <div class="btnrow">
-    <button id="btnAmXml" class="alt" disabled>Unduh preset XML Alight Motion</button>
-  </div>
-  <div class="btnrow">
     <button id="btnAmSb" class="alt">Unduh preset XML scoreboard Alight Motion</button>
   </div>
+  <div class="btnrow">
+    <button id="btnAmOld" class="alt">Perbarui XML lama (teks rata kiri + logo)</button>
+    <input type="file" id="amOldXml" hidden>
+  </div>
+  <div class="hint">Pilih XML lamamu: hanya teks Nama Pemain dan Today's Goal (jadi rata kiri) dan logo timer yang ditimpa. Waktu, skor, dan animasi tidak berubah.</div>
   <div class="hint">Preset scoreboard: layer, posisi, dan animasi mengikuti contoh XML buatanmu. Skor, jumlah gol, dan nama pemain dianggap kondisi sebelum gol. Foto pemain berupa kotak abu-abu, isi lewat Fill > Gambar di Alight Motion. Logo klub dan kartu dipasang manual. Logo vektor di sebelah timer sudah termasuk.</div>
-  <div class="hint">Preset XML dibuat dari gerakan analog pada rekaman terakhir (mode analog). Rekam dulu seperti biasa, lalu tekan tombol ini. Ukuran proyek 1080×1080, posisi mengikuti X dan Y di Tampilan Analog.</div>
+  <div class="btnrow">
+    <button id="btnSaveLast" class="alt" disabled>Simpan hasil rekaman terakhir</button>
+  </div>
   <div class="info" id="recInfo"></div>
   <div class="hint">Video direkam real-time dari "Mulai" sampai "Berhenti di" (23:45–26:54 sekitar 3 menit). Biarkan tab tetap terbuka dan aktif, layar HP jangan dikunci. Dengan latar warna, hasilnya MP4 jika browser mendukung, kalau tidak WEBM.</div>
 
@@ -602,9 +768,26 @@ body.an #viewWrap:active{cursor:grabbing}
       <button class="fab tonal" id="anCenter"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>Ke tengah</button>
     </section>
 
-    <div class="kbdhint"><span class="sbonly"><kbd>Spasi</kbd> Play atau Pause</span><span class="sbonly"><kbd>G</kbd> Gol</span><span class="sbonly"><kbd>T</kbd> Tes animasi</span><span class="sbonly"><kbd>H</kbd> Sembunyikan banner</span><span class="anonly"><kbd>Spasi</kbd> Mulai atau stop rekam</span><span><kbd>1</kbd> sampai <kbd>6</kbd> pindah halaman</span><span class="anonly"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> atau <kbd>WASD</kbd> Gerak analog</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> Urungkan</span><span><kbd>Ctrl</kbd>+<kbd>Y</kbd> Ulangi</span></div>
+    <section class="liveAn liveSub" id="liveSub" aria-label="Kontrol subtitusi">
+      <output class="xy" id="subTl">0.00 / 0.00 dtk</output>
+      <button class="fab" id="subRec"><svg class="ic" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" fill="currentColor" stroke="none"/></svg>Mulai rekam</button>
+      <button class="fab tonal" id="subReplay"><svg class="ic fill" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>Putar ulang</button>
+    </section>
+
+    <div class="kbdhint"><span class="sbonly"><kbd>Spasi</kbd> Play atau Pause</span><span class="sbonly"><kbd>G</kbd> Gol</span><span class="sbonly"><kbd>T</kbd> Tes animasi</span><span class="sbonly"><kbd>H</kbd> Sembunyikan banner</span><span class="anonly"><kbd>Spasi</kbd> Mulai atau stop rekam</span><span class="subonly"><kbd>Spasi</kbd> Mulai atau stop rekam</span><span><kbd>1</kbd> sampai <kbd>8</kbd> pindah halaman</span><span class="anonly"><kbd>←</kbd><kbd>↑</kbd><kbd>↓</kbd><kbd>→</kbd> atau <kbd>WASD</kbd> Gerak analog</span><span><kbd>Ctrl</kbd>+<kbd>Z</kbd> Urungkan</span><span><kbd>Ctrl</kbd>+<kbd>Y</kbd> Ulangi</span></div>
   </main>
   <div class="snack" id="snack" role="status" aria-live="polite"></div>
+  <dialog class="recdlg" id="recDlg">
+    <h3>Rekaman selesai</h3>
+    <p id="recDlgInfo">Mau disimpan sebagai apa?</p>
+    <div class="opts">
+      <button class="main" id="recDlgXml">Simpan preset XML</button>
+      <button id="recDlgVid">Simpan video</button>
+      <button id="recDlgBoth">Simpan keduanya</button>
+      <button class="plain" id="recDlgLater">Nanti saja</button>
+      <button class="plain" id="recDlgDrop">Buang rekaman</button>
+    </div>
+  </dialog>
 </div>
 
 <script>
@@ -667,6 +850,10 @@ TEXT_ITEMS.forEach(([k]) => { TXT_DEFAULT[k + 'X'] = 0; TXT_DEFAULT[k + 'Y'] = 0
 const AN_DEFAULT = { mode:'rel', gain:1, smooth:30, travel:65, ret:true, cd:0,
   x:343, y:400, r:157, ring:12, k:101, ringA:20, baseA:40,
   ringC:'#000000', baseC:'#000000', kLight:'#dcdcdc', kDark:'#858585', kTop:'#bdbdbd' };
+const BT_DEFAULT = { v:2, l1:'Skip', l2:'Goal Celebration', l3:'aditprtmm', x:361.03, y:163.55, gap:208.59, w:530.6, h:178.16, cr:47.4, fs:48.7, sx:0.78, font:'Arial',
+  fade:50, c:'#ffffff', cp:'#444444', tc:'#5eb7d9', snd:true, vol:56,
+  media:'<media uri="content://media/external/audio/media/152145" filename="Screenrecorder-2026-12-16-18-39-17-759-boosted.wav" title="Screenrecorder-2026-12-16-18-39-17-759-boosted.wav" type="audio/x-wav" duration="7662604" size="735654" infoUpdated="1797595353752" />',
+  clipStart:5000, clipLen:232, lead:40 };
 const S = {
   font: 'Arial Black',
   bar: PRESET_VIDEO.bar,
@@ -681,7 +868,11 @@ const S = {
   card: { x:52, y:284, w:225, h:320, lock:true },
   wm:   { on:false, text:'@username', size:16, x:470, y:700 },
   txt:  Object.assign({}, TXT_DEFAULT),
-  an:   Object.assign({}, AN_DEFAULT)
+  an:   Object.assign({}, AN_DEFAULT),
+  bt:   Object.assign({}, BT_DEFAULT),
+  sub:  { title:'Subtitutions', outName:'Player1', outNum:1, inName:'Player2', inNum:2, outC:'#d60a01', inC:'#1ed91e',
+          sk:[{ on:true, t:'Super-Sub' }, { on:true, t:'Blitz Curler' }, { on:true, t:'Phenomenal Finishing' }],
+          compact:true, club:true, outAt:1.44, tail:1.67 }
 };
 const LAYOUT_DEFAULT = JSON.parse(JSON.stringify({
   board: S.board,
@@ -704,7 +895,10 @@ let showing = false;
 
 let R = 1.5;
 let rec = null, recChunks = [], recMime = '', exporting = false, recAlpha = false, recFps = 30;
-let analogOn = false, anCd = null, anGo = false, recT0 = 0;
+let subOn = false;
+let analogOn = false, padKind = 'stick', anCd = null, anGo = false, recT0 = 0;
+let btRec = [], btCfg = null, btMs = 0, btCount = 0;
+const BP = [0, 0, 0], BD = [0, 0, 0];
 let recFrameTimer = null;
 let anTrack = [], anTrackMs = 0, anTrackFps = 30, anTrackBg = 'transparent', anTrackCfg = null;
 
@@ -1002,6 +1196,148 @@ function drawAnalog(){
   ctx.restore();
 }
 
+/* =========================================================
+   MODE TOMBOL
+   ========================================================= */
+const btY = i => S.bt.y + i * S.bt.gap;
+function btStep(){ return 0; }
+function stepButtons(dt){
+  const rate = dt * 1000 / Math.max(1, +S.bt.fade || 1);
+  for (let i = 0; i < 3; i++) {
+    const tg = BD[i] > 0 ? 1 : 0, d = tg - BP[i];
+    BP[i] += Math.max(-rate, Math.min(rate, d));
+  }
+}
+const hexRgb = c => { c = String(c).replace('#', ''); return [0, 2, 4].map(k => parseInt(c.substr(k, 2), 16) || 0); };
+const mixHex = (a, b, t) => { const x = hexRgb(a), y = hexRgb(b); return 'rgb(' + x.map((v, i) => Math.round(v + (y[i] - v) * t)).join(',') + ')'; };
+function drawButtons(){
+  const b = S.bt, labels = [b.l1, b.l2, b.l3];
+  ctx.save();
+  for (let i = 0; i < 3; i++) {
+    const x = b.x - b.w / 2, y = btY(i) - b.h / 2, r = Math.min(b.cr, b.w / 2, b.h / 2);
+    ctx.fillStyle = mixHex(b.c, b.cp, BP[i]);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y); ctx.lineTo(x + b.w - r, y); ctx.arc(x + b.w - r, y + r, r, -Math.PI / 2, 0);
+    ctx.lineTo(x + b.w, y + b.h - r); ctx.arc(x + b.w - r, y + b.h - r, r, 0, Math.PI / 2);
+    ctx.lineTo(x + r, y + b.h); ctx.arc(x + r, y + b.h - r, r, Math.PI / 2, Math.PI);
+    ctx.lineTo(x, y + r); ctx.arc(x + r, y + r, r, Math.PI, Math.PI * 1.5);
+    ctx.closePath(); ctx.fill();
+    ctx.fillStyle = b.tc; ctx.font = `bold ${b.fs}px ${b.font || 'Arial'}, Arial, sans-serif`;
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.save(); ctx.translate(b.x, btY(i)); ctx.scale(b.sx || 1, 1);
+    ctx.fillText(labels[i] || '', 0, b.fs * 0.36);
+    ctx.restore();
+  }
+  ctx.restore();
+}
+/* Suara klik buatan browser (di XML dipakai file suara dari baris media) */
+let btAC = null;
+function btClick(){
+  if (!S.bt.snd) return;
+  try {
+    btAC = btAC || new (window.AudioContext || window.webkitAudioContext)();
+    if (btAC.state === 'suspended') btAC.resume();
+    const t = btAC.currentTime, v = Math.max(0, Math.min(1, S.bt.vol / 100));
+    const g = btAC.createGain(), o = btAC.createOscillator();
+    o.type = 'sine'; o.frequency.setValueAtTime(1900, t); o.frequency.exponentialRampToValueAtTime(700, t + 0.05);
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(Math.max(0.0002, v * 0.7), t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    o.connect(g); g.connect(btAC.destination); o.start(t); o.stop(t + 0.1);
+  } catch (e) {}
+}
+function btPress(i, src){
+  BD[i]++; btCount++; btClick();
+  if (exporting && padKind === 'buttons') btRec.push({ b: i, d: performance.now() - recT0, u: null, src });
+}
+function btRelease(i, src){
+  BD[i] = Math.max(0, BD[i] - 1);
+  for (let k = btRec.length - 1; k >= 0; k--) {
+    const e = btRec[k];
+    if (e.b === i && e.src === src && e.u === null) { e.u = performance.now() - recT0; break; }
+  }
+}
+
+/* ---------- Preset XML tombol ---------- */
+function buildAmButtonsXml(){
+  const c = btCfg, K = 1.5, R = '\r\n', f6 = n => (+n).toFixed(6);
+  const total = Math.max(500, Math.round(btMs + 300)), now = Date.now();
+  let nid = now; const id = () => String(++nid);
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const argb = h => '#ff' + String(h).replace('#', '').toLowerCase();
+  const SC = 2.842851;                       // skala tombol seperti contoh
+  const labels = [c.l1, c.l2, c.l3];
+  const yc = i => (c.y + i * c.gap) * K;
+  // tingkat tekan per tombol, disimulasikan sama seperti preview
+  const levels = i => {
+    const n = total + 1, diff = new Int16Array(n + 2), fade = Math.max(1, +c.fade || 1);
+    btRec.filter(e => e.b === i).forEach(e => { diff[Math.max(0, Math.floor(e.d))]++; diff[Math.min(n, Math.ceil(e.u === null ? btMs : e.u) + 1)]--; });
+    const pts = []; let v = 0, held = 0;
+    for (let t = 0; t < n; t++) { held += diff[t]; const tg = held > 0 ? 1 : 0, d = tg - v; v += Math.max(-1 / fade, Math.min(1 / fade, d)); pts.push([t, v]); }
+    if (!pts.some(q => q[1] > 0)) return [];
+    // sederhanakan jadi titik patah
+    const keep = new Array(pts.length).fill(false); keep[0] = keep[pts.length - 1] = true;
+    const st = [[0, pts.length - 1]];
+    while (st.length) {
+      const [a, b] = st.pop(); let w = 0, wi = -1;
+      for (let k = a + 1; k < b; k++) {
+        const u = (pts[k][0] - pts[a][0]) / (pts[b][0] - pts[a][0]), ex = pts[a][1] + (pts[b][1] - pts[a][1]) * u, dd = Math.abs(pts[k][1] - ex);
+        if (dd > w) { w = dd; wi = k; }
+      }
+      if (w > 0.004) { keep[wi] = true; st.push([a, wi], [wi, b]); }
+    }
+    return pts.filter((_, k) => keep[k]);
+  };
+  const mix = (t) => '#ff' + hexRgb(c.c).map((x, k) => { const y = hexRgb(c.cp)[k]; return Math.round(x + (y - x) * t).toString(16).padStart(2, '0'); }).join('');
+  const shape = i => {
+    const lv = levels(i);
+    const fill = lv.length
+      ? `        <fillColor>${R}` + lv.map(q => `          <kf t="${(q[0] / total).toFixed(6)}" v="${mix(Math.max(0, Math.min(1, q[1])))}" />`).join(R) + `${R}        </fillColor>`
+      : `        <fillColor value="${argb(c.c)}" />`;
+    return `      <shape id="${id()}" label="Tombol ${i + 1}" startTime="0" endTime="${total}" fillType="color" mediaFillMode="fill" s=".roundrect">${R}        <transform>${R}          <location value="${f6(c.x * K)},${f6(yc(i))},0.000000" />${R}          <scale value="${f6(SC)},${f6(SC)}" />${R}        </transform>${R}${fill}${R}        <property name="size" type="vec2" value="${f6(c.w * K / (2 * SC))},${f6(c.h * K / (2 * SC))}" />${R}        <property name="cornerRadius" type="float" value="${f6(c.cr * K / SC)}" />${R}      </shape>`;
+  };
+  const tscale = 1.386635 * c.fs / 48.7;
+  const txt = i => `      <text id="${id()}" startTime="0" endTime="${total}" fillType="color" mediaFillMode="fill" size="18.000000" font="imported?name=eFootballSans-Bold.ttf" wrapWidth="512" align="center">${R}        <transform>${R}          <location value="${f6(c.x * K)},${f6(yc(i))},0.000000" />${R}          <scale value="${f6(tscale)},${f6(tscale)}" />${R}        </transform>${R}        <fillColor value="${argb(c.tc)}" />${R}        <content>${esc(labels[i] || '')}</content>${R}      </text>`;
+  const parts = [0, 1, 2].map(shape).concat([0, 1, 2].map(txt));
+  let mediaLine = '';
+  if (c.snd) {
+    const m = String(c.media || '').trim();
+    const uri = (m.match(/\buri="([^"]*)"/) || [])[1], fn = (m.match(/\bfilename="([^"]*)"/) || [])[1];
+    if (/^<media\b/.test(m) && uri) {
+      mediaLine = '  ' + m + R;
+      btRec.slice().sort((a, b) => a.d - b.d).forEach(e => {
+        const st = Math.max(0, Math.round(e.d - c.lead)); if (st >= total - 20) return;
+        const len = Math.min(Math.round(c.clipLen), total - st);
+        parts.push(`      <audio id="${id()}" label="${esc(fn || 'suara')}" startTime="${st}" endTime="${st + len}" src="${esc(uri)}" inTime="${Math.round(c.clipStart)}" outTime="${Math.round(c.clipStart) + len}" mediaFillMode="fill">${R}        <gain value="${f6(Math.max(0, c.vol) / 100)}" />${R}      </audio>`);
+      });
+    }
+  }
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  const bg = anTrackBg === 'transparent' ? '#00000000' : '#ff' + String(anTrackBg).replace('#', '');
+  const attrs = `precompose="dynamicResolution"`;
+  return `<?xml version='1.0' encoding='UTF-8' ?><!--
+Created by Alight Motion (http://alightmotion.com)
+Exported: ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}
+5.0.273.1028425 (1028425)
+Dibuat oleh eFootball Scoreboard (tombol), format mengikuti ekspor Alight Motion
+-->\r
+<scene title="Tombol eFootball" width="1080" height="1080" exportWidth="1080" exportHeight="1080" ${attrs} bgcolor="${bg}" totalTime="${total}" fps="${anTrackFps}" modifiedTime="${now}" amver="1028425" ffver="106" am="com.alightcreative.motion/5.0.273.1028425" amplatform="android" retime="freeze" retimeAdaptFPS="false">\r
+${mediaLine}  <embedScene id="${id()}" label="Group 1" startTime="0" endTime="${total}" fillType="intrinsic" outTime="${total}" mediaFillMode="fill">${R}    <transform>${R}      <location value="540.000000,540.000000,0.000000" />${R}      <pivot value="1.541626,18.212952" />${R}    </transform>${R}    <fillColor value="#ff000000" />${R}    <scene title="" width="1080" height="1080" exportWidth="1080" exportHeight="1080" ${attrs} bgcolor="#00000000" totalTime="${total}" fps="${anTrackFps}" modifiedTime="0" amver="1028425" ffver="106" am="com.alightcreative.motion/5.0.273.1028425" amplatform="android" retime="off" retimeAdaptFPS="false">${R}` + parts.join(R) + `${R}    </scene>${R}  </embedScene>${R}</scene>\n`;
+}
+$('recDlgXml').onclick = () => { $('recDlg').close(); saveXmlFor(lastRec.mode); };
+$('recDlgVid').onclick = () => { $('recDlg').close(); saveBlob(lastRec.blob, lastRec.name); };
+$('recDlgBoth').onclick = () => { $('recDlg').close(); saveBlob(lastRec.blob, lastRec.name); setTimeout(() => saveXmlFor(lastRec.mode), 400); };
+$('recDlgLater').onclick = () => $('recDlg').close();
+$('recDlgDrop').onclick = () => { $('recDlg').close(); lastRec = null; $('btnSaveLast').disabled = true; };
+$('btnSaveLast').onclick = showRecDialog;
+$('btnAmBt').addEventListener('click', () => {
+  if (!btCfg || !btRec.length) { alert('Rekam dulu dan tekan tombol minimal sekali.'); return; }
+  const blob = new Blob([buildAmButtonsXml()], { type: 'text/xml' });
+  const el = document.createElement('a');
+  el.href = URL.createObjectURL(blob); el.download = 'efootball_tombol_preset.xml';
+  document.body.appendChild(el); el.click(); el.remove();
+  setTimeout(() => URL.revokeObjectURL(el.href), 5000);
+});
+
 function draw(){
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, cv.width, cv.height); // kanvas dibersihkan jadi transparan penuh
@@ -1012,7 +1348,8 @@ function draw(){
     const bg = $('exportBg').value;
     if (bg !== 'transparent') { ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H); }
   }
-  if (analogOn) { drawAnalog(); return; }
+  if (subOn) { drawSub(); return; }
+  if (analogOn) { if (padKind === 'buttons') drawButtons(); else drawAnalog(); return; }
   drawCard();
   drawGoal();
   drawBoard();
@@ -1059,8 +1396,9 @@ function loop(now){
   const dt = Math.min(0.05, (now - lastT) / 1000);
   lastT = now;
   updateAnim(dt);
-  if (analogOn) stepAnalog(dt);
-  if (analogOn && exporting) anTrack.push([performance.now() - recT0, AP.x, AP.y]);
+  subStep(dt);
+  if (analogOn) { if (padKind === 'buttons') stepButtons(dt); else stepAnalog(dt); }
+  if (analogOn && padKind === 'stick' && exporting) anTrack.push([performance.now() - recT0, AP.x, AP.y]);
   draw();
   requestAnimationFrame(loop);
 }
@@ -1183,26 +1521,53 @@ function wcMakeRecorder(cfg, canvas, fps, onDone){
   };
   return r;
 }
+let lastRec = null;
+function recName(ext){
+  if (subOn) return `efootball_substitusi_${Math.round(R * 720)}px_${recFps}fps${recAlpha ? '_alpha' : ''}.${ext}`;
+  return analogOn ? `efootball_${padKind === 'buttons' ? 'tombol' : 'analog'}_${Math.round(R * 720)}px_${recFps}fps${recAlpha ? '_alpha' : ''}.${ext}`
+    : `efootball_scoreboard_${fmt(startSec).replace(':', '-')}_${fmt(clk.end).replace(':', '-')}_${recFps}fps${recAlpha ? '_alpha' : ''}.${ext}`;
+}
+function saveBlob(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+}
+function recMode(){ return subOn ? 'substitusi' : analogOn ? (padKind === 'buttons' ? 'tombol' : 'analog') : 'scoreboard'; }
+function recXmlReady(mode){
+  if (mode === 'substitusi') return true;
+  if (mode === 'analog') return !!(anTrackCfg && anTrack.length > 1);
+  if (mode === 'tombol') return !!(btCfg && btRec.length > 0);
+  return clk.end !== null && goalAt !== null;
+}
+function showRecDialog(){
+  if (!lastRec) return;
+  const m = lastRec.mode, ok = recXmlReady(m);
+  $('recDlgInfo').textContent = `${lastRec.ext.toUpperCase()}, ${(lastRec.blob.size / 1048576).toFixed(1)} MB. Mau disimpan sebagai apa?`;
+  $('recDlgXml').textContent = `Simpan preset XML ${m}`;
+  $('recDlgXml').disabled = $('recDlgBoth').disabled = !ok;
+  $('recDlgVid').textContent = `Simpan video (.${lastRec.ext})`;
+  const d = $('recDlg'); if (!d.open) d.showModal();
+}
+function saveXmlFor(m){ $({ analog: 'btnAmXml', tombol: 'btnAmBt', scoreboard: 'btnAmSb', substitusi: 'btnAmSub' }[m]).click(); }
 function finishRec(blob, ext, err){
-  if (blob) {
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = analogOn ? `efootball_analog_${Math.round(R * 720)}px_${recFps}fps${recAlpha ? '_alpha' : ''}.${ext}` : `efootball_scoreboard_${fmt(startSec).replace(':','-')}_${fmt(clk.end).replace(':','-')}_${recFps}fps${recAlpha ? '_alpha' : ''}.${ext}`;
-    document.body.appendChild(a); a.click(); a.remove();
-  }
+  if (blob) { lastRec = { blob, ext, name: recName(ext), mode: recMode() }; $('btnSaveLast').disabled = false; }
   exporting = false; clearInterval(recFrameTimer);
   $('btnAmXml').disabled = !(anTrackCfg && anTrack.length > 1);
+  $('btnAmBt').disabled = !(btCfg && btRec.length > 0);
   $('recBadge').style.display = 'none';
   $('btnRec').disabled = false; $('btnStopRec').disabled = true;
   $('resSel').disabled = false; $('fpsSel').disabled = false; $('exportBg').disabled = false;
+  if (blob) showRecDialog();
   $('recInfo').textContent = blob ? `Selesai: ${ext.toUpperCase()}, ${recFps} fps${recAlpha ? ', transparan' : ''}, ${(blob.size/1048576).toFixed(1)} MB` : `Gagal membuat video: ${err && err.message ? err.message : 'tidak diketahui'}`;
 }
 async function startRecord(){
-  if (!analogOn && clk.end === null) { alert('Isi "Berhenti di" dulu.'); return; }
+  if (!analogOn && !subOn && clk.end === null) { alert('Isi "Berhenti di" dulu.'); return; }
   if (exporting) return;
-  if (analogOn && +S.an.cd > 0 && !anGo) {
+  if ((analogOn || subOn) && +S.an.cd > 0 && !anGo) {
     const c = $('anCount');
     if (anCd) { clearTimeout(anCd); anCd = null; c.style.display = 'none'; return; } // tekan lagi = batal
+    if (subOn) { SUB.t = 0; SUB.playing = false; }
     let n = +S.an.cd;
     const t = () => {
       if (n <= 0) { c.style.display = 'none'; anCd = null; anGo = true; startRecord(); anGo = false; return; }
@@ -1219,15 +1584,17 @@ async function startRecord(){
   const bps = Math.round(6000000 * R * R * (recFps / 30));
   const wc = recAlpha ? null : await wcPick(cv.width, cv.height, recFps, bps);
 
-  if (!analogOn) {
+  if (subOn) subRestart();
+  else if (!analogOn) {
     pause();
     clk.sec = startSec;
     resetAnim();
   }
   recT0 = performance.now();
-  anTrack = [[0, AP.x, AP.y]]; anTrackCfg = analogOn ? JSON.parse(JSON.stringify(S.an)) : null;
+  anTrack = [[0, AP.x, AP.y]]; anTrackCfg = analogOn && padKind === 'stick' ? JSON.parse(JSON.stringify(S.an)) : null;
+  btRec = []; btCount = 0; btCfg = analogOn && padKind === 'buttons' ? JSON.parse(JSON.stringify(S.bt)) : null;
   anTrackFps = recFps; anTrackBg = $('exportBg').value;
-  $('btnAmXml').disabled = true;
+  $('btnAmXml').disabled = true; $('btnAmBt').disabled = true;
   $('recBadge').textContent = '● REC';
 
   if (wc) {
@@ -1257,11 +1624,12 @@ async function startRecord(){
   $('resSel').disabled = true; $('fpsSel').disabled = true; $('exportBg').disabled = true;
   $('recInfo').textContent = `Merekam ${recFps} fps${recAlpha ? ' (transparan)' : ''}...`;
   if (wc) rec.start(); else rec.start(250);
-  if (!analogOn) play();
+  if (!analogOn && !subOn) play();
 }
 function stopRecord(){
   pause();
-  if (exporting && analogOn) { anTrackMs = performance.now() - recT0; anTrack.push([anTrackMs, AP.x, AP.y]); }
+  if (exporting && analogOn && padKind === 'stick') { anTrackMs = performance.now() - recT0; anTrack.push([anTrackMs, AP.x, AP.y]); }
+  if (exporting && analogOn && padKind === 'buttons') { btMs = performance.now() - recT0; btRec.forEach(e => { if (e.u === null) e.u = btMs; }); }
   if (rec && rec.state !== 'inactive') rec.stop();
 }
 
@@ -1642,6 +2010,54 @@ $('btnAmSb').addEventListener('click', () => {
   document.body.appendChild(el); el.click(); el.remove();
   setTimeout(() => URL.revokeObjectURL(el.href), 5000);
 });
+
+/* =========================================================
+   PERBARUI XML LAMA: hanya teks (rata kiri) dan logo yang ditimpa, waktu, skor, dan animasi tetap
+   ========================================================= */
+function amUpgradeOldXml(txt, fallbackAccent){
+  const nl = /\r\n/.test(txt) ? '\r\n' : '\n', notes = [];
+  const apos = "(?:'|&apos;|&#39;)";
+  // 1. teks rata kiri + posisi baru
+  const fixText = (labelRe, name, x, y) => {
+    const re = new RegExp('<text\\b[^>]*label="' + labelRe + '"[^>]*>[\\s\\S]*?</text>');
+    let hit = 0;
+    txt = txt.replace(re, el => {
+      hit++;
+      return el.replace(/align="[^"]*"/, 'align="left"')
+               .replace(/<location value="[^"]*"\s*\/>/, `<location value="${x.toFixed(6)},${y.toFixed(6)},0.000000" />`);
+    });
+    notes.push(hit ? `${name}: rata kiri` : `${name}: tidak ditemukan`);
+  };
+  fixText('Today' + apos + 's Goal', "Today's Goal", 321, 201);
+  fixText('Nama Pemain', 'Nama Pemain', 315.5, 197.59671);
+  // 2. logo di sebelah timer (ganti kalau sudah ada)
+  txt = txt.replace(/[ \t]*<shape\b[^>]*label="Logo Deket Timer"[\s\S]*?<\/shape>\r?\n?/, '');
+  const mEnd = txt.match(/<scene\b[^>]*\btotalTime="(\d+)"/);
+  const mCol = txt.match(/<shape\b[^>]*label="Background Time"[\s\S]*?<fillColor value="([^"]+)"/);
+  const end = mEnd ? mEnd[1] : '0', color = mCol ? mCol[1] : fallbackAccent;
+  const logo = ['  <shape id="' + String(Date.now()) + '" label="Logo Deket Timer" startTime="0" endTime="' + end + '" fillType="color" mediaFillMode="fill">',
+    '    <transform>', '      <location value="767.437256,202.711288,0.000000" />', '      <scale value="0.590904,0.590904" />', '    </transform>',
+    '    <fillColor value="' + color + '" />', '    <path d="' + AM_LOGO_PATH + '" />', '  </shape>'].join(nl);
+  const k = txt.lastIndexOf('</scene>');
+  if (k < 0 || !mEnd) throw new Error('Ini bukan XML proyek Alight Motion.');
+  txt = txt.slice(0, k).replace(/[ \t]*$/, '') + logo + nl + txt.slice(k);
+  notes.push('logo timer ditambahkan');
+  return { xml: txt, notes };
+}
+$('amOldXml').addEventListener('change', async ev => {
+  const f = ev.target.files[0]; ev.target.value = '';
+  if (!f) return;
+  try {
+    const r = amUpgradeOldXml(await f.text(), S.accent ? '#ff' + String(S.accent).replace('#', '').toLowerCase() : '#ffe7e64d');
+    const blob = new Blob([r.xml], { type: 'text/xml' });
+    const el = document.createElement('a');
+    el.href = URL.createObjectURL(blob); el.download = f.name.replace(/\.xml$/i, '') + '_baru.xml';
+    document.body.appendChild(el); el.click(); el.remove();
+    setTimeout(() => URL.revokeObjectURL(el.href), 5000);
+    alert('Selesai: ' + r.notes.join(', ') + '.');
+  } catch (e) { alert('Gagal: ' + (e && e.message ? e.message : e)); }
+});
+$('btnAmOld').addEventListener('click', () => $('amOldXml').click());
 $('btnAmXml').addEventListener('click', () => {
   if (!anTrackCfg || anTrack.length < 2) { alert('Rekam gerakan analog dulu.'); return; }
   const blob = new Blob([buildAmXml()], { type: 'text/xml' });
@@ -1693,6 +2109,308 @@ function fitCanvas(){
   cv.style.top = (wrap.clientHeight - size)/2 + 'px';
 }
 window.addEventListener('resize', fitCanvas);
+
+/* =========================================================
+   MODE SUBTITUSI
+   Geometri dan waktu diukur dari Proyek_Baru_27.xml (adegan 1920×1080).
+   Preview menampilkan bagian kiri adegan (lebar 1080) di kanvas persegi.
+   ========================================================= */
+const SUB = { t: 0, playing: false, armed: false };
+const subPrep = { out: null, into: null };
+const SUB_SLOT = [
+  { bx:631.328125, by:758.59668,  tx:632.5, ty:752.59668,  px:-328.671875, py:216.944336, y:538.5, x0:555.701477 },
+  { bx:631.328125, by:699.291992, tx:632.5, ty:700.487305, px:-328.671875, py:158.541992, y:540,   x0:555.701477 },
+  { bx:632.5,      by:643.291992, tx:632.5, ty:640.59668,  px:-327.5,      py:103.59668,  y:540,   x0:554.529602 }
+];
+const SUB_FS = 2.35; // ukuran teks Alight Motion (18) dikali skala layer dikali faktor ini = piksel adegan
+
+function subBez(x1, y1, x2, y2){
+  const cx = 3*x1, bx = 3*(x2 - x1) - cx, ax = 1 - cx - bx;
+  const cy = 3*y1, by = 3*(y2 - y1) - cy, ay = 1 - cy - by;
+  return p => {
+    if (p <= 0) return 0;
+    if (p >= 1) return 1;
+    let lo = 0, hi = 1, u = p;
+    for (let i = 0; i < 24; i++) {
+      const x = ((ax*u + bx)*u + cx)*u;
+      if (x < p) lo = u; else hi = u;
+      u = (lo + hi) / 2;
+    }
+    return ((ay*u + by)*u + cy)*u;
+  };
+}
+const subEaseOut = subBez(0, 1, 1, 1), subEaseClub = subBez(0, 1, 0.61, 1);
+
+/* Waktu (ms): o = saat pemain keluar mulai bergerak. Skill selesai di o+900, lalu ditahan sebesar "tail". */
+function subTL(){
+  const s = S.sub;
+  const o = Math.round(Math.max(0.8, +s.outAt || 1.44) * 1000);
+  const tail = Math.round(Math.max(0.2, +s.tail || 1.67) * 1000);
+  return { o, total: o + 900 + tail };
+}
+/* Skill yang tampil beserta slot (0 = paling bawah) */
+function subSlots(){
+  const s = S.sub, res = [];
+  let r = 0;
+  s.sk.forEach((k, i) => {
+    if (!k.on || !String(k.t).trim()) return;
+    res.push({ i, slot: s.compact ? r : i, text: String(k.t) });
+    r++;
+  });
+  return res;
+}
+function subRestart(){ SUB.t = 0; SUB.playing = true; SUB.armed = false; }
+function subStep(dt){
+  if (!subOn || !SUB.playing) return;
+  SUB.t += dt * 1000;
+  const T = subTL().total;
+  if (SUB.t >= T) {
+    SUB.t = T; SUB.playing = false;
+    if (exporting && !SUB.armed) { SUB.armed = true; setTimeout(() => { SUB.armed = false; stopRecord(); }, 400); }
+  }
+}
+
+function drawSub(){
+  const s = S.sub, tl = subTL(), o = tl.o, t = Math.min(SUB.t, tl.total);
+  const k = W / 1080;
+  const lerp = (a, b, u) => a + (b - a) * u;
+  const pr = (a, b) => clamp((t - a) / (b - a), 0, 1);
+  const fam = `"${S.font}", Arial, sans-serif`;
+  const txt = (str, x, y, size, color, maxW) => {
+    let sz = size;
+    ctx.font = `bold ${sz}px ${fam}`;
+    const w = ctx.measureText(str).width;
+    if (maxW && w > maxW) { sz = size * maxW / w; ctx.font = `bold ${sz}px ${fam}`; }
+    ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillText(str, x, y);
+  };
+  const tri = (cx, cy, down, color) => {
+    const a = 13.5, dir = down ? 1 : -1;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(cx - a, cy - dir * a); ctx.lineTo(cx + a, cy - dir * a); ctx.lineTo(cx, cy + dir * a);
+    ctx.closePath(); ctx.fill();
+  };
+
+  ctx.save();
+  ctx.scale(k, k);
+  // jendela terlihat, sama dengan lapisan "Penutup Celah" pada contoh
+  ctx.beginPath(); ctx.rect(0, 0, 1003.3, 932.6); ctx.clip();
+
+  // 1. skill: keluar dari balik kartu pemain masuk
+  ctx.save();
+  ctx.beginPath(); ctx.rect(180, 0, 1000, 1080); ctx.clip();
+  subSlots().forEach(({ slot, text }) => {
+    const g = SUB_SLOT[slot], st = o + 392 + 167 * slot;
+    if (t < st) return;
+    const dx = lerp(g.x0 - 960, 0, pr(st + 8, st + 175));
+    ctx.save(); ctx.translate(dx, 0);
+    ctx.fillStyle = S.bar; ctx.fillRect(g.bx - 226, g.by - 28, 452, 56);
+    ctx.strokeStyle = S.accent; ctx.lineWidth = 3; ctx.strokeRect(g.bx - 226, g.by - 28, 452, 56);
+    txt(text, g.tx - 164, g.ty, 18 * 0.640625 * SUB_FS, S.barText, 420);
+    ctx.restore();
+  });
+  ctx.restore();
+
+  // 2. kartu pemain keluar dan masuk
+  const card = (prep, y, label) => {
+    ctx.save();
+    ctx.beginPath(); ctx.rect(0, 400, 1003.3, 532.6); ctx.clip();
+    const cx = 316.5, w = 273, h = 386;
+    if (prep) {
+      const sc = Math.min(w / prep.w, h / prep.h), dw = prep.w * sc, dh = prep.h * sc;
+      ctx.drawImage(prep.canvas, cx - dw / 2, y - dh / 2, dw, dh);
+    } else {
+      ctx.fillStyle = '#1c3d9a'; ctx.fillRect(cx - w / 2, y - h / 2, w, h);
+      ctx.strokeStyle = '#b07a2a'; ctx.lineWidth = 8; ctx.strokeRect(cx - w / 2 + 4, y - h / 2 + 4, w - 8, h - 8);
+      ctx.font = `bold 34px ${fam}`; ctx.fillStyle = '#fff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText(label, cx, y);
+    }
+    ctx.restore();
+  };
+  if (t >= 500) {
+    const y1 = t < o ? lerp(219.6, 593.6, subEaseOut(pr(508, 675))) : lerp(593.6, 1144.9, subEaseOut(pr(o, o + 400)));
+    card(subPrep.out, y1, 'KELUAR');
+  }
+  if (t >= o - 25) card(subPrep.into, lerp(1145, 593.6, subEaseOut(pr(o - 17, o + 400))), 'MASUK');
+
+  // 3. bar Out In (merah turun, hijau naik) dan bar Subtitusi masuk dari kanan
+  const dx = lerp(826.5, -2, subEaseOut(pr(508, 675)));
+  if (t >= 508) {
+    ctx.save(); ctx.translate(dx, -1.5);
+    ctx.fillStyle = S.bar; ctx.fillRect(0, 860.6, 862, 72);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, 860.6, 862, 72); ctx.clip();
+    if (t < o + 491) {
+      const dy = lerp(0, 68.18, subEaseOut(pr(o + 50, o + 484)));
+      tri(165.5, 894.6 + dy, true, s.outC);
+      txt(`${s.outNum} ${s.outName}`, 196, 888.4 + dy, 18 * 0.923828 * SUB_FS, S.barText, 600);
+    }
+    if (t >= o + 25) {
+      const dy = lerp(62.5, 1.2, subEaseOut(pr(o + 25, o + 484)));
+      tri(165.5, 894.6 + dy, false, s.inC);
+      txt(`${s.inNum} ${s.inName}`, 196, 888.4 + dy, 18 * 0.923828 * SUB_FS, S.barText, 600);
+    }
+    ctx.restore(); ctx.restore();
+
+    ctx.save(); ctx.translate(dx, 0);
+    ctx.fillStyle = S.accent; ctx.fillRect(0, 786.6, 862, 72);
+    txt(s.title, 146.5, 822.6, 18 * 0.742188 * SUB_FS, S.accentText, 600);
+    ctx.restore();
+  }
+
+  // 4. kotak klub naik dari bawah
+  if (s.club) {
+    const cy = lerp(1005.6, 859.6, subEaseClub(pr(8, 508))), cx = 930.33;
+    ctx.fillStyle = S.club.bg; ctx.fillRect(cx - 73, cy - 73, 146, 146);
+    if (clubPrep) {
+      const sc = Math.min(121 / clubPrep.w, 121 / clubPrep.h), dw = clubPrep.w * sc, dh = clubPrep.h * sc;
+      ctx.drawImage(clubPrep.canvas, cx - dw / 2, cy - dh / 2, dw, dh);
+    } else if (!exporting) {
+      ctx.fillStyle = '#1ed91e'; ctx.fillRect(cx - 60.5, cy - 60.5, 121, 121);
+    }
+  }
+  ctx.restore();
+}
+
+/* ---------- Foto kartu pemain keluar dan masuk ---------- */
+async function subLoad(which, file){
+  const info = $(which === 'out' ? 'subOutInfo' : 'subInInfo');
+  if (!file) { subPrep[which] = null; info.textContent = ''; return; }
+  info.style.color = '#7fd'; info.textContent = 'Memproses foto...';
+  try {
+    const p = await prepareImage(file, 1200);
+    subPrep[which] = p;
+    info.textContent = `OK: ${p.origW}×${p.origH} → ${p.w}×${p.h}`;
+  } catch (e) {
+    info.style.color = '#f77';
+    info.textContent = 'Gagal membaca foto. Pakai JPG, PNG, atau WEBP.';
+  }
+}
+$('subOutFile').addEventListener('change', e => subLoad('out', e.target.files[0]));
+$('subInFile').addEventListener('change', e => subLoad('into', e.target.files[0]));
+
+/* =========================================================
+   PRESET XML ALIGHT MOTION (mengikuti Proyek_Baru_27.xml)
+   ========================================================= */
+function buildAmSubXml(){
+  const s = S.sub, R = '\r\n', rd = Math.round;
+  const f6 = n => (+n).toFixed(6);
+  const esc = t => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const col = c => '#ff' + String(c).replace('#', '').toLowerCase();
+  let nid = Date.now(); const id = () => String(++nid);
+  const tl = subTL(), o = tl.o, T = tl.total;
+  const fps = parseInt($('fpsSel').value) || 30;
+  const BEZ = 'cubicBezier 0.0 1.0 1.0 1.0';
+  const v3 = (x, y) => `${f6(x)},${f6(y)},0.000000`;
+
+  // daftar keyframe lokasi: list = [[waktu mutlak, nilai, ease], ...], dihitung terhadap start..end layer
+  const loc = (ind, start, end, list) => `${ind}<location>${R}` +
+    list.slice().sort((a, b) => a[0] - b[0]).map(([a, v, e]) =>
+      `${ind}  <kf t="${((a - start) / (end - start)).toFixed(6)}" v="${v}"${e ? ` e="${e}"` : ''} />`).join(R) + `${R}${ind}</location>`;
+
+  const scene = (w, tt, body, ind) => `<scene title="" width="${w}" height="1080" exportWidth="${w}" exportHeight="1080" precompose="dynamicResolution" bgcolor="#00000000" totalTime="${rd(tt)}" fps="60" modifiedTime="0" amver="1028425" ffver="106" am="com.alightcreative.motion/5.0.273.1028425" amplatform="android" retime="off" retimeAdaptFPS="false">${R}${body}${R}${ind}</scene>`;
+  const embed = (ind, label, start, end, locXml, pivot, scn) =>
+    `${ind}<embedScene id="${id()}" label="${esc(label)}" startTime="${rd(start)}" endTime="${rd(end)}" fillType="intrinsic" outTime="${rd(end - start)}" mediaFillMode="fill">${R}` +
+    `${ind}  <transform>${R}${locXml}${R}${ind}    <pivot value="${pivot}" />${R}${ind}  </transform>${R}` +
+    `${ind}  <fillColor value="#ff000000" />${R}${ind}  ${scn}${R}${ind}</embedScene>`;
+  const rect = (ind, label, x, y, hw, hh, fill, tt, stroke) =>
+    `${ind}<shape id="${id()}" label="${esc(label)}" startTime="0" endTime="${rd(tt)}" fillType="color" mediaFillMode="fill" s=".rect">${R}` +
+    `${ind}  <transform>${R}${ind}    <location value="${v3(x, y)}" />${R}${ind}  </transform>${R}` +
+    `${ind}  <fillColor value="${col(fill)}" />${R}` +
+    (stroke ? `${ind}  <path-stroke direction="centered" end-size="1.500000">${R}${ind}    <color value="${col(stroke)}" />${R}${ind}  </path-stroke>${R}` : '') +
+    `${ind}  <property name="size" type="vec2" value="${f6(hw)},${f6(hh)}" />${R}${ind}</shape>`;
+  const text = (ind, label, str, x, y, sc, color, tt) =>
+    `${ind}<text id="${id()}"${label ? ` label="${esc(label)}"` : ''} startTime="0" endTime="${rd(tt)}" fillType="color" mediaFillMode="fill" size="18.000000" font="imported?name=eFootballSans-Bold.ttf" wrapWidth="512" align="left">${R}` +
+    `${ind}  <transform>${R}${ind}    <location value="${v3(x, y)}" />${R}${ind}    <scale value="${f6(sc)},${f6(sc)}" />${R}${ind}  </transform>${R}` +
+    `${ind}  <fillColor value="${col(color)}" />${R}${ind}  <content>${esc(str)}</content>${R}${ind}</text>`;
+  const triangle = (ind, label, rot, color, tt) =>
+    `${ind}<shape id="${id()}" label="${esc(label)}" startTime="0" endTime="${rd(tt)}" fillType="color" mediaFillMode="fill" s=".triangle">${R}` +
+    `${ind}  <transform>${R}${ind}    <location value="${v3(165.5, 894.59668)}" />${R}${ind}    <scale value="0.135000,0.135000" />${rot ? `${R}${ind}    <rotation value="180.000000" />` : ''}${R}${ind}  </transform>${R}` +
+    `${ind}  <fillColor value="${col(color)}" />${R}` +
+    `${ind}  <property name="p1" type="vec2" value="-100.000000,100.000000" />${R}${ind}  <property name="p2" type="vec2" value="0.000000,-100.000000" />${R}` +
+    `${ind}  <property name="p3" type="vec2" value="100.000000,100.000000" />${R}${ind}  <property name="closed" type="bool" value="true" />${R}${ind}</shape>`;
+  const cover = (label, x, y, rot, hw, hh, blend) =>
+    `  <shape id="${id()}" label="${esc(label)}" startTime="0" endTime="${T}" fillType="color" blending="exclude" mediaFillMode="fill" s=".rect">${R}` +
+    `    <transform>${R}      <location value="${v3(x, y)}" />${rot ? `${R}      <rotation value="-90.000000" />` : ''}${R}    </transform>${R}` +
+    `    <fillColor value="#ffe64eae" />${R}    <property name="size" type="vec2" value="${f6(hw)},${f6(hh)}" />${R}  </shape>`;
+
+  const out = [];
+
+  // 1. skill (paling bawah, keluar dari balik kartu). Hanya skill yang menyala yang dibuat.
+  subSlots().forEach(({ i, slot, text: str }) => {
+    const g = SUB_SLOT[slot], st = o + 392 + 167 * slot, dur = T - st;
+    const lx = loc('      ', st, T, [[st + 8, v3(g.x0, g.y)], [st + 175, v3(960, g.y)]]);
+    const body = rect('      ', `Skill${i + 1}`, g.bx, g.by, 226, 28, S.bar, dur, S.accent) + R +
+      text('      ', '', str, g.tx, g.ty, 0.640625, S.barText, dur);
+    out.push(embed('  ', `Skill${i + 1}`, st, T, lx, `${f6(g.px)},${f6(g.py)}`, scene(1920, dur, body, '    ')));
+  });
+
+  // 2. foto pemain keluar dan masuk (placeholder abu-abu, isi lewat Fill > Gambar)
+  const player = (label, start, list) =>
+    `  <shape id="${id()}" label="${label}" startTime="${rd(start)}" endTime="${T}" fillType="color" mediaFillMode="fill" s=".rect">${R}` +
+    `    <transform>${R}${loc('      ', start, T, list)}${R}      <scale value="0.357407,0.357407" />${R}    </transform>${R}` +
+    `    <fillColor value="#ff555555" />${R}    <property name="size" type="vec2" value="382.000000,540.000000" />${R}  </shape>`;
+  out.push(player('Foto Pemain Keluar', 500, [
+    [508, v3(316.5, 219.59668)], [675, v3(316.5, 593.59668), BEZ], [o, v3(316.5, 593.59668)], [o + 400, v3(316.5, 1144.914063), BEZ]]));
+  out.push(player('Foto Pemain Masuk', o - 25, [
+    [o - 17, v3(316.499756, 1145.036133)], [o + 400, v3(316.5, 593.59668), BEZ]]));
+
+  // 3. Out In: bar navy dengan pemain keluar (segitiga merah) dan pemain masuk (segitiga hijau)
+  const D = T - 500;           // lama lapisan bar
+  const g1E = o - 9;           // pemain keluar selesai turun di o-16 (lokal), lapisan ditutup sedikit setelahnya
+  const g2S = o - 475;         // pemain masuk mulai naik
+  const grp1 = embed('      ', 'Group 1', 0, g1E,
+    loc('        ', 0, g1E, [[o - 450, v3(962, 540)], [o - 16, v3(962, 608.183594), BEZ]]),
+    '-551.500000,348.404297',
+    scene(1924, g1E,
+      triangle('          ', 'Segi Tiga Keluar', true, s.outC, g1E) + R +
+      text('          ', '', `${s.outNum} ${s.outName}`, 432.5, 888.404297, 0.923828, S.barText, g1E), '        '));
+  const grp2 = embed('      ', 'Group 2', g2S, D,
+    loc('        ', g2S, D, [[g2S, v3(962, 602.5)], [o - 16, v3(962, 541.201172), BEZ]]),
+    '-551.500000,348.404297',
+    scene(1924, D - g2S,
+      triangle('          ', 'Segi Tiga Masuk', false, s.inC, D - g2S) + R +
+      text('          ', '', `${s.inNum} ${s.inName}`, 432.5, 888.404297, 0.923828, S.barText, D - g2S), '        '));
+  out.push(embed('  ', 'Out In', 500, T,
+    loc('      ', 500, T, [[508, v3(1788.5, 540)], [675, v3(960, 538.5), BEZ]]),
+    '-531.335938,352.254883',
+    scene(1924, D, rect('      ', 'Background Player', 431, 896.59668, 431, 36, S.bar, D) + R + grp1 + R + grp2, '    ')));
+
+  // 4. bar kuning Subtitusi
+  out.push(embed('  ', 'Subtitusi ', 500, T,
+    loc('      ', 500, T, [[508, v3(1788.5, 540)], [675, v3(960, 540), BEZ]]),
+    '-531.335938,352.254883',
+    scene(1924, D, rect('      ', 'Background Subtitusi ', 431, 822.59668, 431, 36, S.accent, D) + R +
+      text('      ', '', s.title, 336.500122, 822.59668, 0.742188, S.accentText, D), '    ')));
+
+  // 5. kotak klub (logo klub berupa kotak hijau, isi lewat Fill > Gambar)
+  if (s.club) {
+    const club = (label, sc, fill, e) =>
+      `  <shape id="${id()}" label="${label}" startTime="0" endTime="${T}" fillType="color" mediaFillMode="fill" s=".rect">${R}` +
+      `    <transform>${R}${loc('      ', 0, T, [[8, v3(930.328125, 1005.59668)], [508, v3(930.328125, 859.59668), e]])}${R}      <scale value="${sc},${sc}" />${R}    </transform>${R}` +
+      `    <fillColor value="${col(fill)}" />${R}    <property name="size" type="vec2" value="100.000000,100.000000" />${R}  </shape>`;
+    out.push(club('Background Club', '0.730000', S.club.bg, 'cubicBezier 0.0 1.0 0.61 1.0'));
+    out.push(club('Logo Klub', '0.605000', '#1ed91e', 'cubicBezier 0.0 1.0 0.6050209 1.0'));
+  }
+
+  // 6. lapisan penutup celah (blend exclude, paling atas) seperti pada contoh
+  out.push(cover('Penutup Celah', 960, 1077.59668, false, 996, 145));
+  out.push(cover('Penutup Celah Copy', 1959.328125, 941.59668, true, 996, 956));
+  out.push(cover('Penutup Celah Card', 890.078125, -595.40332, true, 996, 956));
+  out.push(cover('Penutup Celah Card Copy', -776.029602, -209.40332, true, 996, 956));
+
+  const d = new Date(), pad = n => String(n).padStart(2, '0');
+  return `<?xml version='1.0' encoding='UTF-8' ?><!--\nCreated by Alight Motion (http://alightmotion.com)\nExported: ${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}\n5.0.273.1028425 (1028425)\nDibuat oleh eFootball Scoreboard, susunan layer mengikuti Proyek_Baru_27.xml\n-->\r\n` +
+    `<scene title="Substitusi eFootball" width="1920" height="1080" exportWidth="1920" exportHeight="1080" precompose="dynamicResolution" bgcolor="#ff00b140" totalTime="${T}" fps="${fps}" modifiedTime="${Date.now()}" amver="1028425" ffver="106" am="com.alightcreative.motion/5.0.273.1028425" amplatform="android" retime="freeze" retimeAdaptFPS="false">\r\n` +
+    out.join(R) + `${R}</scene>\n`;
+}
+$('btnAmSub').addEventListener('click', () => {
+  const blob = new Blob([buildAmSubXml()], { type: 'text/xml' });
+  const el = document.createElement('a');
+  el.href = URL.createObjectURL(blob); el.download = 'efootball_substitusi_preset.xml';
+  document.body.appendChild(el); el.click(); el.remove();
+  setTimeout(() => URL.revokeObjectURL(el.href), 5000);
+});
 
 /* INIT */
 applyResolution(parseInt($('resSel').value));
@@ -1808,7 +2526,9 @@ group('Foto, Kartu & Logo Klub', ['Foto','Kartu Pemain','Logo Klub']);
 group('Tampilan Scoreboard', ['Scoreboard','Warna Umum','Preset Warna','Font']);
 group('Watermark', ['Watermark','Teks WM']);
 group('Ekspor & Simpan', ['Ekspor Video','Simpan & Muat','Latar Preview']);
-group('Analog', ['Gerakan Analog','Tampilan Analog']);
+group('Analog', ['Gerakan Analog','Tampilan Analog','Ekspor Analog']);
+group('Tombol', ['Tampilan Tombol','Suara Tombol','Ekspor Tombol']);
+group('Subtitusi', ['Mode Subtitusi','Pemain Subtitusi','Skill Pemain Masuk','Animasi Subtitusi','Ekspor Subtitusi']);
 syncInputs();
 })();
 </script>
@@ -1865,6 +2585,7 @@ try {
   const d = JSON.parse(localStorage.getItem(KEY));
   if (d) {
     for (const [k, v] of Object.entries(d.S)) {
+      if (k === 'bt' && !(v && v.v === 2)) continue; // ukuran tombol lama salah skala, pakai default baru
       if (v && typeof v === 'object' && S[k]) Object.assign(S[k], v); else S[k] = v;
     }
     TIMES.concat(SELECTS).forEach(id => { if (d.ui[id] !== undefined) $(id).value = d.ui[id]; });
@@ -2021,6 +2742,8 @@ const PAGES = [
   { id:'kartu',  title:'Kartu dan logo klub',sub:'Foto pemain, logo klub, dan efek kilau',          groups:[3] },
   { id:'gaya',   title:'Gaya scoreboard',    sub:'Warna, font, posisi, dan watermark',              groups:[4,5] },
   { id:'analog', title:'Analog',            sub:'Rekam gerakan stik analog, atur gerakan dan tampilan', groups:[7] },
+  { id:'tombol', title:'Tombol', sub:'Tombol layar yang berubah abu-abu saat ditekan, dengan suara klik', groups:[8] },
+  { id:'subtitusi', title:'Subtitusi', sub:'Pemain keluar dan masuk, skill bisa dinyalakan atau disembunyikan', groups:[9] },
   { id:'ekspor', title:'Ekspor dan simpan',  sub:'Rekam video, simpan pengaturan, latar preview',   groups:[6] }
 ];
 const dets = [...panel.querySelectorAll(':scope > details')];
@@ -2062,8 +2785,11 @@ topCard(pages[3], 'Tata letak', rowLayout, layoutHint);
 introHint.className = 'note';
 pages[1].querySelector('.pagehead').after(mk('div', 'note', 'Tes tanpa gol menahan banner di preview sampai Anda menekan Sembunyikan, jadi aman untuk mengubah ukuran dan posisi teks.'));
 pages[2].querySelector('.pagehead').after(introHint);
+const btToggle = mk('button', 'alt', 'Aktifkan mode tombol');
 const anToggle = mk('button', 'alt', 'Aktifkan mode analog');
 topCard(pages[4], 'Mode analog', anToggle, mk('div', 'hint', 'Mode analog menggantikan preview scoreboard dengan stik analog. Tekan Mulai rekam, gerakkan analog di preview, lalu tekan Stop rekam. Resolusi, FPS, dan latar video memakai halaman Ekspor (pilih Hijau untuk chroma key atau Transparan). Setelah stop rekam, gerakan juga bisa diunduh sebagai preset XML Alight Motion di halaman Ekspor.'));
+
+topCard(pages[5], 'Mode tombol', btToggle, mk('div', 'hint', 'Mode tombol menggantikan preview scoreboard dengan tiga tombol layar. Tekan Mulai rekam, tekan tombol di preview (boleh di-spam), lalu Stop rekam.'));
 
 const saveCard = $('btnExport').closest('.m3card');
 tail.forEach(e => { if (e.tagName === 'BUTTON') e.classList.add('danger'); saveCard.append(e); });
@@ -2115,10 +2841,12 @@ const paintAll = () => panel.querySelectorAll('input[type=range]').forEach(paint
 document.addEventListener('input', e => { if (e.target.type === 'range') paint(e.target); });
 
 /* ---------- 3. Navigasi (rail di desktop, bar di mobile) ---------- */
+const mobileNav = matchMedia('(max-width:959px) and (orientation:portrait), (max-width:959px) and (min-height:541px)');
 function showPage(id){
   pages.forEach(p => p.classList.toggle('active', p.dataset.page === id));
   document.querySelectorAll('#nav button').forEach(b => b.setAttribute('aria-current', b.dataset.page === id ? 'page' : 'false'));
   panel.scrollTo({ top: 0 });
+  const cb = document.querySelector('#nav [aria-current=page]'); if (cb && mobileNav.matches) { const n = $('nav'); n.scrollTo({ left: cb.offsetLeft - (n.clientWidth - cb.offsetWidth) / 2, behavior: 'smooth' }); }
   paintAll();
 }
 $('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b) showPage(b.dataset.page); });
@@ -2142,13 +2870,13 @@ function updateLive(){
     lastShow = showing;
     $('fabTest').innerHTML = `<svg class="ic" viewBox="0 0 24 24">${showing ? ICON.eyeoff : ICON.flask}</svg>${showing ? 'Sembunyikan' : 'Tes tanpa gol'} <kbd>${showing ? 'H' : 'T'}</kbd>`;
   }
-  const expSt = exporting ? 'rec' : anCd ? 'cd' : analogOn ? 'an' : 'idle';
+  const expSt = exporting ? 'rec' : anCd ? 'cd' : (analogOn || subOn) ? 'an' : 'idle';
   if (expSt !== lastExp) {
     lastExp = expSt;
     $('expLbl').textContent = { rec:'Stop rekam', cd:'Batal', an:'Mulai rekam', idle:'Ekspor video' }[expSt];
     $('expBtn').classList.toggle('rec', expSt === 'rec' || expSt === 'cd');
   }
-  if (analogOn && exporting) setText('recBadge', '● REC ' + fmt(Math.floor((performance.now() - recT0) / 1000)));
+  if ((analogOn || subOn) && exporting) setText('recBadge', '● REC ' + fmt(Math.floor((performance.now() - recT0) / 1000)));
   setText('stageInfo', `${$('resSel').value}×${$('resSel').value} px, ${$('fpsSel').value} fps`);
 }
 const _sync = syncInputs;
@@ -2217,9 +2945,9 @@ document.addEventListener('keydown', e => {
   if (!fine.matches || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.closest && e.target.closest('input,select,textarea,button,summary,[contenteditable]')) return;
   const k = e.key.toLowerCase();
-  if (e.code === 'Space') { e.preventDefault(); analogOn ? $('expBtn').click() : $('btnPlay').click(); }
-  else if (/^[1-6]$/.test(k)) showPage(PAGES[k - 1].id);
-  else if (analogOn) return;
+  if (e.code === 'Space') { e.preventDefault(); (analogOn || subOn) ? $('expBtn').click() : $('btnPlay').click(); }
+  else if (/^[1-8]$/.test(k)) showPage(PAGES[k - 1].id);
+  else if (analogOn || subOn) return;
   else if (k === 'g') $('btnGoalScore').click();
   else if (k === 't') $('btnGoalNow').click();
   else if (k === 'h') $('btnHideGoal').click();
@@ -2294,19 +3022,25 @@ panel.addEventListener('click', e => {
 /* ---------- 8. Mode analog ---------- */
 const modeBtn = $('modeBtn'), vw = $('viewWrap'), brandT = document.querySelector('.bt .t');
 const curPage = () => document.querySelector('#nav [aria-current=page]')?.dataset.page;
-function setAnalog(on){
-  if (on === analogOn) { if (on) showPage('analog'); return; }
+function setAnalog(on, kind){
+  kind = kind || padKind;
+  if (on === analogOn && (!on || kind === padKind)) { if (on) showPage(kind === 'buttons' ? 'tombol' : 'analog'); return; }
   if (exporting || anCd) { snack('Hentikan rekaman dulu sebelum ganti mode'); return; }
-  analogOn = on;
-  document.body.classList.toggle('an', on);
+  if (on && subOn) setSub(false, true);
+  analogOn = on; if (on) padKind = kind;
+  const bt = on && padKind === 'buttons';
+  document.body.classList.toggle('an', on); document.body.classList.toggle('bt', bt);
   modeBtn.classList.toggle('on', on); modeBtn.setAttribute('aria-pressed', on);
-  brandT.textContent = on ? 'eFootball Analog' : 'eFootball Scoreboard';
-  anToggle.textContent = on ? 'Kembali ke scoreboard' : 'Aktifkan mode analog';
-  if (on) { pause(); showPage('analog'); snack('Mode analog aktif'); }
-  else { if (curPage() === 'analog') showPage('tim'); snack('Kembali ke scoreboard'); }
+  brandT.textContent = !on ? 'eFootball Scoreboard' : bt ? 'eFootball Tombol' : 'eFootball Analog';
+  anToggle.textContent = on && !bt ? 'Kembali ke scoreboard' : 'Aktifkan mode analog';
+  btToggle.textContent = bt ? 'Kembali ke scoreboard' : 'Aktifkan mode tombol';
+  if (on) { pause(); showPage(bt ? 'tombol' : 'analog'); snack(bt ? 'Mode tombol aktif' : 'Mode analog aktif'); }
+  else { if (['analog', 'tombol'].includes(curPage())) showPage('tim'); snack('Kembali ke scoreboard'); }
 }
-modeBtn.onclick = anToggle.onclick = () => setAnalog(!analogOn);
-$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (b && b.dataset.page === 'analog') setAnalog(true); });
+modeBtn.onclick = () => setAnalog(!analogOn);
+anToggle.onclick = () => (analogOn && padKind === 'stick') ? setAnalog(false) : setAnalog(true, 'stick');
+btToggle.onclick = () => (analogOn && padKind === 'buttons') ? setAnalog(false) : setAnalog(true, 'buttons');
+$('nav').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.page === 'analog') setAnalog(true, 'stick'); else if (b.dataset.page === 'tombol') setAnalog(true, 'buttons'); else if (b.dataset.page === 'subtitusi') setSub(true); });
 
 /* Sentuh atau mouse di preview menggerakkan analog */
 let ad = null;
@@ -2318,7 +3052,7 @@ function anMove(p){
   anLimit(AT);
 }
 vw.addEventListener('pointerdown', e => {
-  if (!analogOn || e.button > 0 || e.target.closest('.stagetoggle')) return;
+  if (!analogOn || padKind === 'buttons' || e.button > 0 || e.target.closest('.stagetoggle')) return;
   try { vw.setPointerCapture(e.pointerId); } catch (_) {}
   const p = toLogic(e);
   ad = { id: e.pointerId, sx: p.x, sy: p.y, tx: AT.x, ty: AT.y }; AP.down = true;
@@ -2328,10 +3062,36 @@ vw.addEventListener('pointermove', e => { if (ad && e.pointerId === ad.id) anMov
 const anUp = e => { if (ad && e.pointerId === ad.id) { ad = null; AP.down = false; } };
 ['pointerup', 'pointercancel'].forEach(n => vw.addEventListener(n, anUp));
 
+/* Sentuhan, mouse, dan keyboard untuk tombol (bisa banyak jari, bisa di-spam) */
+const btDown = new Map(), btKeys = new Map();
+const btHit = p => {
+  const b = S.bt;
+  for (let i = 0; i < 3; i++) if (Math.abs(p.x - b.x) <= b.w / 2 && Math.abs(p.y - btY(i)) <= b.h / 2) return i;
+  return -1;
+};
+vw.addEventListener('pointerdown', e => {
+  if (!analogOn || padKind !== 'buttons' || e.button > 0 || e.target.closest('.stagetoggle')) return;
+  const i = btHit(toLogic(e)); if (i < 0) return;
+  e.preventDefault(); try { vw.setPointerCapture(e.pointerId); } catch (_) {}
+  btDown.set(e.pointerId, i); btPress(i, 'p' + e.pointerId);
+});
+const btUp = e => { const i = btDown.get(e.pointerId); if (i === undefined) return; btDown.delete(e.pointerId); btRelease(i, 'p' + e.pointerId); };
+['pointerup', 'pointercancel'].forEach(n => vw.addEventListener(n, btUp));
+const BK = { z: 0, x: 1, c: 2 };
+document.addEventListener('keydown', e => {
+  if (!analogOn || padKind !== 'buttons' || e.repeat || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.target.closest && e.target.closest('input,select,textarea,[contenteditable]')) return;
+  const i = BK[e.key.toLowerCase()]; if (i === undefined || btKeys.has(e.code)) return;
+  btKeys.set(e.code, i); btPress(i, 'k' + e.code);
+});
+document.addEventListener('keyup', e => { const i = btKeys.get(e.code); if (i === undefined) return; btKeys.delete(e.code); btRelease(i, 'k' + e.code); });
+window.addEventListener('blur', () => { btKeys.forEach((i, c) => btRelease(i, 'k' + c)); btKeys.clear(); });
+$('btnResetBt').onclick = () => { Object.assign(S.bt, BT_DEFAULT); syncInputs(); snack('Pengaturan tombol direset, bisa diurungkan'); };
+
 /* Keyboard: panah atau WASD */
 const AK = { arrowleft:'l', a:'l', arrowright:'r', d:'r', arrowup:'u', w:'u', arrowdown:'d', s:'d' };
 document.addEventListener('keydown', e => {
-  if (!analogOn || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (!analogOn || padKind === 'buttons' || e.ctrlKey || e.metaKey || e.altKey) return;
   if (e.target.closest && e.target.closest('input,select,textarea,[contenteditable]')) return;
   const k = AK[e.key.toLowerCase()]; if (!k) return;
   e.preventDefault(); anKeys.add(k);
@@ -2347,7 +3107,7 @@ $('anCenter').onclick = () => { AT.x = AT.y = 0; };
 setInterval(() => {
   if (!analogOn) return;
   const m = anMax() || 1;
-  setText('anXY', `X ${Math.round(AP.x / m * 100)} · Y ${Math.round(-AP.y / m * 100)}`);
+  setText('anXY', padKind === 'buttons' ? `Tekan ${btCount}` : `X ${Math.round(AP.x / m * 100)} · Y ${Math.round(-AP.y / m * 100)}`);
   const st = exporting ? 'rec' : anCd ? 'cd' : 'idle';
   if (st !== lastAn) {
     lastAn = st;
@@ -2356,6 +3116,44 @@ setInterval(() => {
   }
 }, 100);
 $('btnResetAnalog').onclick = () => { Object.assign(S.an, AN_DEFAULT); syncInputs(); snack('Pengaturan analog direset, bisa diurungkan'); };
+
+/* ---------- 9. Mode subtitusi ---------- */
+const subToggle = $('subToggle');
+function setSub(on, silent){
+  if (on === subOn) { if (on) showPage('subtitusi'); return; }
+  if (exporting || anCd) { snack('Hentikan rekaman dulu sebelum ganti mode'); return; }
+  if (on && analogOn) setAnalog(false);
+  subOn = on;
+  document.body.classList.toggle('sub', on);
+  brandT.textContent = on ? 'eFootball Subtitusi' : 'eFootball Scoreboard';
+  subToggle.textContent = on ? 'Kembali ke scoreboard' : 'Aktifkan mode subtitusi';
+  if (on) { pause(); SUB.t = subTL().total; SUB.playing = false; showPage('subtitusi'); snack('Mode subtitusi aktif'); }
+  else { if (curPage() === 'subtitusi') showPage('tim'); if (!silent) snack('Kembali ke scoreboard'); }
+}
+subToggle.onclick = () => setSub(!subOn);
+const subReplay = () => { if (!subOn) setSub(true); subRestart(); };
+$('subPlay').onclick = subReplay;
+$('subReplay').onclick = subReplay;
+$('subViewOut').onclick = () => { if (!subOn) setSub(true); SUB.playing = false; SUB.t = subTL().o - 100; };
+$('subViewIn').onclick = () => { if (!subOn) setSub(true); SUB.playing = false; SUB.t = subTL().total; };
+$('subRec').onclick = () => $('expBtn').click();
+const subScrub = $('subScrub');
+subScrub.addEventListener('input', () => { SUB.playing = false; SUB.t = +subScrub.value; });
+let lastSubSt = '';
+setInterval(() => {
+  if (!subOn) return;
+  const T = subTL().total, t = Math.min(SUB.t, T);
+  subScrub.max = T;
+  if (document.activeElement !== subScrub) { subScrub.value = t; paint(subScrub); }
+  setText('subTl', `${(t / 1000).toFixed(2)} / ${(T / 1000).toFixed(2)} dtk`);
+  const st = exporting ? 'rec' : anCd ? 'cd' : 'idle';
+  if (st !== lastSubSt) {
+    lastSubSt = st;
+    $('subRec').innerHTML = `<svg class="ic" viewBox="0 0 24 24">${st === 'idle' ? RECI : STOPI}</svg>${{ rec:'Stop rekam', cd:'Batal', idle:'Mulai rekam' }[st]}`;
+    $('subRec').classList.toggle('recording', st !== 'idle');
+  }
+}, 100);
+
 
 syncInputs();
 fitCanvas();
